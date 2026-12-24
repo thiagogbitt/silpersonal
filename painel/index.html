@@ -233,8 +233,37 @@ function vInicio(){
   h+='<div class="sec grid" style="gap:8px">'+(avisos.length?avisos.map(function(a){return '<div class="alert">'+a+'</div>';}).join(""):'<div class="okbox">Tudo em dia.</div>')+'</div>';
   h+='<div class="sec card"><h3>Dias e horários mais pedidos</h3><p class="mu sm" style="margin-bottom:10px">Quantas interessadas e alunas marcaram cada dia e horário na ficha. Serve para montar as turmas.</p>'+heat(ab.concat(al))+'</div>';
   h+='<div class="sec grid g2">'+contagem("O que elas querem","foco")+contagem("Parte do corpo","regiao")+contagem("Plano escolhido","plano")+contagem("Caneta","caneta")+'</div>';
+  h+='<div class="sec card"><h3>Cópia de segurança</h3><p class="mu sm" style="margin-bottom:12px">Baixa planilhas com tudo o que está no painel. Abre no Excel ou no Google Planilhas. Vale guardar uma cópia por mês.</p><div class="row"><button class="btn2" data-csv="alunas">Fichas e alunas</button><button class="btn2" data-csv="placares">Placares</button><button class="btn2" data-csv="registros">Cargas e anotações</button><button class="btn2" data-csv="turmas">Turmas</button></div></div>';
   $("#main").innerHTML=h;
+  document.querySelectorAll("[data-csv]").forEach(function(b){b.onclick=function(){baixar(b.dataset.csv);};});
   document.querySelectorAll("[data-go]").forEach(function(c){c.onclick=function(){tab=c.dataset.go;render();};});
+}
+/* Planilha (CSV com ";" e acentos certos para o Excel em português) */
+var COLS = {
+  alunas:[["codigo","Código"],["criado_em","Ficha em"],["status","Status"],["nome","Nome"],["whatsapp","WhatsApp"],["idade","Idade"],["foco","Foco"],["regiao","Parte do corpo"],["caneta","Caneta"],["nivel","Hoje"],["plano","Plano"],["inicio","Começar"],["dias","Dias"],["horarios","Horários"],["turma_id","Turma"],["objetivo","Objetivo"],["liberacao_medica","Liberação médica"],["inicio_em","Começou em"],["observacoes","Observações"]],
+  placares:[["aluna_id","Aluna"],["data","Data"],["momento","Momento"]].concat(PLACAR.map(function(c){return [c[0],c[1]+" ("+c[2]+")"];})).concat([["obs","Observação"]]),
+  registros:[["aluna_id","Aluna"],["data","Data"],["tipo","Tipo"],["exercicio","Exercício"],["carga_kg","Carga (kg)"],["reps","Repetições"],["texto","Anotação"]],
+  turmas:[["nome","Nome"],["dias","Dias"],["horario","Horário"],["vagas","Vagas"],["ativa","Ativa"]]
+};
+var NOMES_CSV = {alunas:"fichas-e-alunas",placares:"placares",registros:"cargas-e-anotacoes",turmas:"turmas"};
+function baixar(t){
+  var cols=COLS[t];
+  function val(r,k){var v=r[k];
+    if(k==="aluna_id"){var a=D.alunas.find(function(x){return x.id===v;});return a?nomeDe(a):"";}
+    if(k==="turma_id"){var tt=turma(v);return tt?tt.nome:"";}
+    if(k==="status")return ST[v]||v;
+    if(k==="criado_em"||k==="data"||k==="inicio_em")return dt(v);
+    if(k==="tipo")return v==="carga"?"Carga":"Anotação";
+    if(typeof v==="boolean")return v?"Sim":"Não";
+    if(Array.isArray(v))return v.join(", ");
+    if(typeof v==="number")return String(v).replace(".",",");
+    return v==null?"":String(v);}
+  function cel(s){s=String(s);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+  var lin=[cols.map(function(c){return cel(c[1]);}).join(";")].concat(D[t].map(function(r){return cols.map(function(c){return cel(val(r,c[0]));}).join(";");}));
+  var blob=new Blob(["\ufeff"+lin.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="painel-sil-"+NOMES_CSV[t]+"-"+hoje()+".csv";
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+  toast("Planilha baixada");
 }
 function stat(v,l,go){return '<div class="card stat click" data-go="'+go+'"><b>'+v+'</b><span>'+l+'</span></div>';}
 function heat(lista){
