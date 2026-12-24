@@ -41,6 +41,7 @@ create table if not exists public.alunas (
   -- o que a Sil completa
   nome         text,
   whatsapp     text,
+  idade        int check (idade between 10 and 110),
   turma_id     uuid references public.turmas(id),
   objetivo     text,
   liberacao_medica boolean not null default false,
@@ -79,6 +80,9 @@ create table if not exists public.registros (
   texto       text
 );
 
+-- Para quem rodou a versão anterior deste arquivo
+alter table public.alunas add column if not exists idade int check (idade between 10 and 110);
+
 -- Atualizado_em automático -------------------------------------------------
 create or replace function public.toca_atualizado() returns trigger
 language plpgsql as $$ begin new.atualizado_em = now(); return new; end $$;
@@ -95,7 +99,8 @@ alter table public.registros enable row level security;
 -- Visitante do site: só grava ficha nova, curta, sem poder preencher o que é da Sil.
 drop policy if exists ficha_publica on public.alunas;
 create policy ficha_publica on public.alunas for insert to anon
-  with check (status = 'nova' and nome is null and whatsapp is null and turma_id is null
+  with check (status = 'nova' and turma_id is null
+              and char_length(coalesce(nome,'')) <= 60 and char_length(coalesce(whatsapp,'')) <= 20
               and objetivo is null and observacoes is null and liberacao_medica = false
               and inicio_em is null
               and char_length(coalesce(codigo,'') || coalesce(foco,'') || coalesce(regiao,'')

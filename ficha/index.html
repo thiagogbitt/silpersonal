@@ -56,6 +56,11 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 .nav .btn{width:auto;flex:1}
 .sum{border:1px solid var(--ln);border-radius:16px;background:var(--bg2);padding:4px 18px;margin:22px 0}
 .sum div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15.5px}.sum div:last-child{border:0}
+.fields{display:grid;gap:14px;margin:22px 0 18px}
+.fl span{display:block;font-size:14px;color:var(--mu);margin-bottom:6px}
+.fl input{width:100%;padding:16px 18px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:var(--bg2);color:var(--tx);font:inherit;outline:none;transition:border-color .2s}
+.fl input:focus{border-color:var(--g)}
+.fl input::placeholder{color:#6f6a62}
 .sum dt{color:var(--mu)}.sum dd{text-align:right;font-weight:600}
 .ok{display:none;text-align:center;padding:12px;border-radius:12px;background:rgba(201,168,106,.1);color:var(--g2);font-size:14.5px;margin-top:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -72,7 +77,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
   <section class="step on" data-step="0">
     <span class="eyebrow">Ficha diagnóstica · Método SIL</span>
     <h1>Antes da primeira aula, eu quero te <em class="k">conhecer</em>.</h1>
-    <p class="lead">Leva um minuto. Tu só marca as opções, não precisa escrever nada.</p>
+    <p class="lead">Leva um minuto. Quase tudo é só marcar. No fim, teu nome, WhatsApp e idade.</p>
 
     <div class="sil">
       <img class="av" src="img/sil.jpg" width="480" height="600" alt="Sil, sorrindo, com roupa de treino e uma garrafa de água na mão">
@@ -91,7 +96,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- 1 · foco -->
   <section class="step" data-step="1" data-key="foco" data-label="Foco">
-    <span class="eyebrow">1 de 8</span>
+    <span class="eyebrow">1 de 9</span>
     <h2>O que tu mais quer <em class="k">agora</em>?</h2>
     <p class="lead">Marca a que mais pesa hoje.</p>
     <div class="opts" role="radiogroup">
@@ -105,7 +110,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- região -->
   <section class="step" data-key="regiao" data-label="Região">
-    <span class="eyebrow">2 de 8</span>
+    <span class="eyebrow">2 de 9</span>
     <h2>Qual parte do corpo tu mais quer <em class="k">melhorar</em>?</h2>
     <p class="lead">A partir da semana 5, o teu treino ganha mais trabalho ali.</p>
     <div class="opts" role="radiogroup">
@@ -118,7 +123,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- 2 · caneta -->
   <section class="step" data-step="2" data-key="caneta" data-label="Caneta">
-    <span class="eyebrow">3 de 8</span>
+    <span class="eyebrow">3 de 9</span>
     <h2>Tu usa caneta <em class="k">emagrecedora</em>?</h2>
     <p class="lead">Com caneta ou sem, tem lugar pra ti. Isso só me ajuda a cuidar melhor do teu músculo.</p>
     <div class="opts" role="radiogroup">
@@ -130,7 +135,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- 3 · nível -->
   <section class="step" data-step="3" data-key="nivel" data-label="Hoje">
-    <span class="eyebrow">4 de 8</span>
+    <span class="eyebrow">4 de 9</span>
     <h2>Onde tu tá <em class="k">hoje</em>?</h2>
     <p class="lead">Uma turma, três níveis. Cada uma faz a sua versão do treino.</p>
     <div class="opts" role="radiogroup">
@@ -142,7 +147,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- 4 · plano -->
   <section class="step" data-step="4" data-key="plano" data-label="Plano">
-    <span class="eyebrow">5 de 8</span>
+    <span class="eyebrow">5 de 9</span>
     <h2>Qual plano <em class="k">combina</em> contigo?</h2>
     <p class="lead">Valor por aula de 60 minutos. Quanto mais vezes na semana, menor o valor.</p>
     <div class="opts" role="radiogroup">
@@ -154,7 +159,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- 5 · início -->
   <section class="step" data-step="5" data-key="inicio" data-label="Começar">
-    <span class="eyebrow">6 de 8</span>
+    <span class="eyebrow">6 de 9</span>
     <h2>Quando tu quer <em class="k">começar</em>?</h2>
     <p class="lead">Marca o mês que fica melhor pra ti.</p>
     <div class="opts" role="radiogroup">
@@ -167,7 +172,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- dias -->
   <section class="step" data-key="dias" data-label="Dias" data-multi>
-    <span class="eyebrow">7 de 8</span>
+    <span class="eyebrow">7 de 9</span>
     <h2>Quais dias da semana ficam <em class="k">melhor</em>?</h2>
     <p class="lead">Marca todos que dão pra ti. Depois eu organizo as turmas e te confirmo.</p>
     <div class="opts hours multi" role="group">
@@ -182,7 +187,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- 6 · horário -->
   <section class="step" data-step="6" data-key="horario" data-label="Horário" data-multi>
-    <span class="eyebrow">8 de 8</span>
+    <span class="eyebrow">8 de 9</span>
     <h2>Qual horário fica <em class="k">melhor</em>?</h2>
     <p class="lead">A agenda abre das 06:00 às 12:00. Pode marcar mais de um.</p>
     <div class="opts hours multi" role="group">
@@ -193,7 +198,20 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
       <button class="opt" role="checkbox" aria-checked="false"><span class="dot"></span>10:00</button>
       <button class="opt" role="checkbox" aria-checked="false"><span class="dot"></span>11:00</button>
     </div>
-    <div class="nav"><button class="ghost" data-back>Voltar</button><button class="btn" data-next disabled>Ver meu diagnóstico</button></div>
+    <div class="nav"><button class="ghost" data-back>Voltar</button><button class="btn" data-next disabled>Continuar</button></div>
+  </section>
+
+  <!-- contato -->
+  <section class="step" data-key="contato" data-label="Contato" data-multi>
+    <span class="eyebrow">9 de 9</span>
+    <h2>Pra eu te <em class="k">chamar</em>.</h2>
+    <p class="lead">Só isso tu escreve. É com esse WhatsApp que eu falo contigo.</p>
+    <div class="fields">
+      <label class="fl"><span>Teu nome</span><input type="text" id="f-nome" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="Como tu gosta de ser chamada"></label>
+      <label class="fl"><span>Teu WhatsApp, com DDD</span><input type="tel" id="f-wa" autocomplete="tel-national" inputmode="tel" maxlength="20" placeholder="48 99999-9999"></label>
+      <label class="fl"><span>Tua idade</span><input type="number" id="f-idade" inputmode="numeric" min="14" max="99" placeholder="Ex.: 42"></label>
+    </div>
+    <div class="nav"><button class="ghost" data-back>Voltar</button><button class="btn" data-next id="f-ok" disabled>Ver meu diagnóstico</button></div>
   </section>
 
   <!-- 7 · resumo -->
@@ -259,11 +277,23 @@ document.querySelectorAll("[data-next]").forEach(function(b){ b.addEventListener
 document.querySelectorAll("[data-back]").forEach(function(b){ b.addEventListener("click", function(){ show(cur === LAST ? 1 : cur - 1); }); });
 
 function rows(){
-  return steps.filter(function(s){ return s.dataset.key; }).map(function(s){
+  var c = [["Nome", ans.nome || "-"], ["WhatsApp", ans.whats || "-"], ["Idade", ans.idade ? ans.idade + " anos" : "-"]];
+  return c.concat(steps.filter(function(s){ return s.dataset.key && s.dataset.key !== "contato"; }).map(function(s){
     var v = ans[s.dataset.key]; if (Array.isArray(v)) v = v.join(", ");
     return [s.dataset.label, v || "-"];
-  });
+  }));
 }
+/* Nome, WhatsApp e idade */
+var fNome = document.getElementById("f-nome"), fWa = document.getElementById("f-wa"), fIdade = document.getElementById("f-idade"), fOk = document.getElementById("f-ok");
+function checaContato(){
+  var n = fNome.value.replace(/\s+/g, " ").trim(), w = fWa.value.replace(/\D/g, ""), i = parseInt(fIdade.value, 10);
+  ans.nome = n; ans.whats = fWa.value.trim(); ans.whatsDig = w; ans.idade = isNaN(i) ? null : i;
+  fOk.disabled = !(n.length >= 2 && w.length >= 10 && w.length <= 13 && i >= 14 && i <= 99);
+}
+[fNome, fWa, fIdade].forEach(function(el){
+  el.addEventListener("input", checaContato);
+  el.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); if (!fOk.disabled) fOk.click(); } });
+});
 function fillSum(){
   document.getElementById("sum").innerHTML = rows().map(function(r){
     return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>";
@@ -289,7 +319,8 @@ function guardar(){
       method: "POST", keepalive: true,
       headers: { "apikey": db.key, "Authorization": "Bearer " + db.key, "Content-Type": "application/json", "Prefer": "return=minimal" },
       body: JSON.stringify({ codigo: CODIGO, foco: one("foco"), regiao: one("regiao"), caneta: one("caneta"), nivel: one("nivel"),
-        plano: one("plano"), inicio: one("inicio"), dias: many("dias"), horarios: many("horario"), consentimento: true })
+        plano: one("plano"), inicio: one("inicio"), dias: many("dias"), horarios: many("horario"), consentimento: true,
+        nome: (ans.nome || "").slice(0, 60) || null, whatsapp: (ans.whats || "").slice(0, 20) || null, idade: ans.idade })
     }).catch(function(){ guardada = false; });
   } catch (e) { guardada = false; }
 }

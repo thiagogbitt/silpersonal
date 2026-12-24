@@ -144,7 +144,7 @@ function ativas(){return D.alunas.filter(function(a){return a.status==="aluna";}
 function abertas(){return D.alunas.filter(function(a){return a.status==="nova"||a.status==="conversando";});}
 
 /* ---------- dados: Supabase ou modo demonstração ---------- */
-var LS = "silpainel_demo_v1";
+var LS = "silpainel_demo_v2";
 function demoLoad(){try{var x=JSON.parse(localStorage.getItem(LS));if(x&&x.alunas)return x;}catch(e){}return seed();}
 function demoSave(){localStorage.setItem(LS,JSON.stringify(D));}
 function uid(){return (crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));}
@@ -252,7 +252,7 @@ function contagem(t,campo){
 function vFichas(){
   var F={abertas:["Para responder",function(a){return a.status==="nova"||a.status==="conversando";}],nao_fechou:["Não fecharam",function(a){return a.status==="nao_fechou";}],todas:["Todas",function(){return true;}]};
   var lista=D.alunas.filter(F[filtro]?F[filtro][1]:F.abertas[1]);
-  var h='<div class="row"><h1>Fichas</h1><span class="sp"></span><button class="btn2" id="nova">+ Pessoa sem ficha</button></div><p class="mu" style="margin:4px 0 14px">Cada ficha que chega pelo site aparece aqui. Quando a mensagem chegar no WhatsApp, procura o código e completa o nome.</p>'+
+  var h='<div class="row"><h1>Fichas</h1><span class="sp"></span><button class="btn2" id="nova">+ Pessoa sem ficha</button></div><p class="mu" style="margin:4px 0 14px">Cada ficha que chega pelo site aparece aqui, com nome, WhatsApp e idade. O código da ficha também vai na mensagem do WhatsApp.</p>'+
   '<div class="chk" style="margin-bottom:14px">'+Object.keys(F).map(function(k){return '<label><input type="radio" name="fl" value="'+k+'"'+(filtro===k?" checked":"")+'> '+F[k][0]+'</label>';}).join("")+'</div>';
   h+=lista.length?'<div class="grid g2">'+lista.map(cartao).join("")+'</div>':'<div class="empty">Nenhuma ficha aqui.</div>';
   $("#main").innerHTML=h;
@@ -264,7 +264,7 @@ function cartao(a){
   var t=turma(a.turma_id);
   return '<div class="card click" data-open="'+a.id+'"><div class="row"><span class="who">'+esc(nomeDe(a))+'</span><span class="sp"></span><span class="pill '+a.status+'">'+ST[a.status]+'</span></div>'+
   '<div class="code">'+(a.nome&&a.codigo?esc(a.codigo)+" · ":"")+quando(a.criado_em)+(t?" · "+esc(t.nome):"")+'</div>'+
-  '<div class="tags">'+[a.foco,a.regiao,a.plano,a.caneta?("Caneta: "+a.caneta):"",arr(a.dias).map(function(d){return d.slice(0,3);}).join(" "),arr(a.horarios).join(" ")].filter(Boolean).map(function(x){return '<span class="tag">'+esc(x)+'</span>';}).join("")+'</div></div>';
+  '<div class="tags">'+[a.idade?a.idade+" anos":"",a.foco,a.regiao,a.plano,a.caneta?("Caneta: "+a.caneta):"",arr(a.dias).map(function(d){return d.slice(0,3);}).join(" "),arr(a.horarios).join(" ")].filter(Boolean).map(function(x){return '<span class="tag">'+esc(x)+'</span>';}).join("")+'</div></div>';
 }
 function ligarCartoes(){document.querySelectorAll("[data-open]").forEach(function(c){c.onclick=function(){abrir(c.dataset.open);};});}
 
@@ -282,7 +282,7 @@ function vAlunas(){
     return '<div class="card click" data-open="'+a.id+'"><div class="row"><span class="who">'+esc(nomeDe(a))+'</span><span class="sp"></span><span class="pill '+a.status+'">'+ST[a.status]+'</span></div>'+
     '<div class="code">'+(t?esc(t.nome):"sem turma")+(a.plano?" · "+esc(a.plano.replace(/ \(.*/,"")):"")+'</div>'+
     (a.objetivo?'<p class="sm" style="margin-top:8px">'+esc(a.objetivo)+'</p>':'')+
-    '<div class="tags"><span class="tag">'+ps.length+' placar'+(ps.length===1?"":"es")+'</span><span class="tag">'+cg.length+' carga'+(cg.length===1?"":"s")+' anotada'+(cg.length===1?"":"s")+'</span>'+(ult?'<span class="tag">último registro '+dt(ult.data)+'</span>':"")+(a.regiao?'<span class="tag">'+esc(a.regiao)+'</span>':"")+'</div></div>';
+    '<div class="tags">'+(a.idade?'<span class="tag">'+a.idade+' anos</span>':'')+'<span class="tag">'+ps.length+' placar'+(ps.length===1?"":"es")+'</span><span class="tag">'+cg.length+' carga'+(cg.length===1?"":"s")+' anotada'+(cg.length===1?"":"s")+'</span>'+(ult?'<span class="tag">último registro '+dt(ult.data)+'</span>':"")+(a.regiao?'<span class="tag">'+esc(a.regiao)+'</span>':"")+'</div></div>';
   }).join("")+'</div>':'<div class="empty">'+(busca?"Ninguém com esse nome.":"Ainda não tem aluna. Quando uma ficha fechar, abre ela e marca como Aluna.")+'</div>';
   $("#main").innerHTML=h;
   var b=$("#bus");b.oninput=function(){busca=b.value;var p=b.selectionStart;render();var nb=$("#bus");nb.focus();nb.setSelectionRange(p,p);};
@@ -337,7 +337,8 @@ function vPessoa(){
   h+='<div class="chk" style="margin-bottom:18px">'+Object.keys(ST).map(function(k){return '<label><input type="radio" name="pst" value="'+k+'"'+(a.status===k?" checked":"")+'> '+ST[k]+'</label>';}).join("")+'</div>';
 
   h+='<div class="card"><h3>Dados</h3><form id="pf"><div class="fr"><label class="f"><span>Nome</span><input type="text" id="pn" value="'+esc(a.nome)+'" placeholder="Como ela se chama"></label>'+
-  '<label class="f"><span>WhatsApp</span><input type="tel" id="pw" value="'+esc(a.whatsapp)+'" placeholder="48 99999-9999"></label></div>'+
+  '<label class="f"><span>WhatsApp</span><input type="tel" id="pw" value="'+esc(a.whatsapp)+'" placeholder="48 99999-9999"></label>'+
+  '<label class="f"><span>Idade</span><input type="number" id="pa" min="10" max="110" value="'+esc(a.idade)+'"></label></div>'+
   '<div class="fr"><label class="f"><span>Turma</span><select id="pt"><option value="">Sem turma</option>'+D.turmas.filter(function(t){return t.ativa!==false||t.id===a.turma_id;}).map(function(t){var n=ativas().filter(function(x){return x.turma_id===t.id;}).length;return '<option value="'+t.id+'"'+(a.turma_id===t.id?" selected":"")+'>'+esc(t.nome)+' ('+n+'/'+t.vagas+')</option>';}).join("")+'</select></label>'+
   '<label class="f"><span>Começou em</span><input type="date" id="pi" value="'+esc(a.inicio_em)+'"></label></div>'+
   '<label class="f"><span>Objetivo dela, nas palavras dela</span><textarea id="po" placeholder="Ex.: conseguir pegar as filhas no colo sem dor nas costas">'+esc(a.objetivo)+'</textarea></label>'+
@@ -381,7 +382,7 @@ function vPessoa(){
   $("#pane").innerHTML=h;
   $("#px").onclick=fechar;
   document.querySelectorAll("input[name=pst]").forEach(function(r){r.onchange=function(){salvar(function(){return DB.update("alunas",a.id,{status:r.value});},"Agora: "+ST[r.value]).then(vPessoa);};});
-  $("#pf").onsubmit=function(e){e.preventDefault();salvar(function(){return DB.update("alunas",a.id,{nome:$("#pn").value.trim()||null,whatsapp:$("#pw").value.trim()||null,turma_id:$("#pt").value||null,inicio_em:$("#pi").value||null,objetivo:$("#po").value.trim()||null,liberacao_medica:$("#pl").checked,observacoes:$("#pob").value.trim()||null});},"Dados salvos").then(vPessoa);};
+  $("#pf").onsubmit=function(e){e.preventDefault();salvar(function(){return DB.update("alunas",a.id,{nome:$("#pn").value.trim()||null,whatsapp:$("#pw").value.trim()||null,idade:num($("#pa").value),turma_id:$("#pt").value||null,inicio_em:$("#pi").value||null,objetivo:$("#po").value.trim()||null,liberacao_medica:$("#pl").checked,observacoes:$("#pob").value.trim()||null});},"Dados salvos").then(vPessoa);};
   $("#plf").onsubmit=function(e){e.preventDefault();var row={aluna_id:a.id,momento:$("#plm").value,data:$("#pld").value||hoje(),obs:$("#plo").value.trim()||null};
     document.querySelectorAll("[data-pc]").forEach(function(i){row[i.dataset.pc]=num(i.value);});
     salvar(function(){return DB.insert("placares",row);},"Placar salvo").then(vPessoa);};
@@ -401,10 +402,10 @@ function seed(){
   var P=[["Ana (exemplo)","aluna","Emagrecer sem perder músculo","Glúteos e pernas","Sim, uso agora","Tenho 40 ou mais","2x por semana (R$ 70 a aula)",["Segunda","Quarta"],["07:00"],t1.id,"Subir a escada do prédio sem parar no meio"],
     ["Bruna (exemplo)","aluna","Ganhar força e firmeza","Costas e braços","Não uso","Voltando a treinar","2x por semana (R$ 70 a aula)",["Segunda","Quarta"],["07:00"],t1.id,"Voltar a fazer flexão como antes da gravidez"],
     ["Carla (exemplo)","aluna","Voltar a treinar e não parar mais","O corpo todo","Já usei e parei","Começando do zero","3x por semana (R$ 60 a aula)",["Segunda","Quarta","Sexta"],["07:00","08:00"],null,""],
-    [null,"nova","Emagrecer sem perder músculo","Abdômen e core","Sim, uso agora","Começando do zero","1x por semana (R$ 80 a aula)",["Terça","Quinta"],["06:00","07:00"],null,""],
-    [null,"nova","Ter mais disposição e saúde","Glúteos e pernas","Não uso","Tenho 40 ou mais","2x por semana (R$ 70 a aula)",["Terça","Quinta"],["07:00"],null,""],
+    ["Elisa (exemplo)","nova","Emagrecer sem perder músculo","Abdômen e core","Sim, uso agora","Começando do zero","1x por semana (R$ 80 a aula)",["Terça","Quinta"],["06:00","07:00"],null,""],
+    ["Fernanda (exemplo)","nova","Ter mais disposição e saúde","Glúteos e pernas","Não uso","Tenho 40 ou mais","2x por semana (R$ 70 a aula)",["Terça","Quinta"],["07:00"],null,""],
     ["Daniela (exemplo)","conversando","Me sentir bem comigo de novo","O corpo todo","Sim, uso agora","Voltando a treinar","2x por semana (R$ 70 a aula)",["Segunda","Quarta"],["08:00"],null,""]];
-  var al=P.map(function(p,i){return {id:uid(),criado_em:dAgo(i*2+1),codigo:"SIL-"+["4K7P","9QX2","H3M8","T6RW","B2NZ","Y8DC"][i],status:p[1],nome:p[0],foco:p[2],regiao:p[3],caneta:p[4],nivel:p[5],plano:p[6],inicio:"Em janeiro",dias:p[7],horarios:p[8],turma_id:p[9],objetivo:p[10]||null,whatsapp:null,liberacao_medica:i<2,inicio_em:i<2?dia(14):null,consentimento:true};});
+  var al=P.map(function(p,i){return {id:uid(),criado_em:dAgo(i*2+1),codigo:"SIL-"+["4K7P","9QX2","H3M8","T6RW","B2NZ","Y8DC"][i],status:p[1],nome:p[0],foco:p[2],regiao:p[3],caneta:p[4],nivel:p[5],plano:p[6],inicio:"Em janeiro",dias:p[7],horarios:p[8],turma_id:p[9],objetivo:p[10]||null,whatsapp:"48 9"+(9100+i*137)+"-"+(2000+i*311),idade:[44,36,29,51,47,38][i],liberacao_medica:i<2,inicio_em:i<2?dia(14):null,consentimento:true};});
   var pl=[{aluna_id:al[0].id,momento:"Entrada",data:dia(14),sentar_levantar:11,prancha_s:20,leg_press_kg:40,puxada_kg:20},{aluna_id:al[0].id,momento:"Semana 9",data:dia(1),sentar_levantar:15,prancha_s:38,leg_press_kg:60,puxada_kg:27.5},{aluna_id:al[1].id,momento:"Entrada",data:dia(14),sentar_levantar:14,prancha_s:31,leg_press_kg:60,puxada_kg:25}].map(function(p){p.id=uid();p.criado_em=p.data;return p;});
   var rg=[];[[40,14],[45,10],[50,7],[55,3]].forEach(function(x){rg.push({aluna_id:al[0].id,tipo:"carga",exercicio:"Leg press",carga_kg:x[0],reps:12,data:dia(x[1])});});
   [[20,14],[22.5,7],[25,3]].forEach(function(x){rg.push({aluna_id:al[0].id,tipo:"carga",exercicio:"Puxada",carga_kg:x[0],reps:10,data:dia(x[1])});});
