@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ficha diagnóstica · Método SIL</title>
-<meta name="claude:search" content="Ficha diagnóstica do Método SIL, da Sil (Educação Física): apresentação curta, o método em três letras e seis perguntas de marcar (foco, caneta, nível, plano com preço, quando começar e horário), com envio das respostas pelo WhatsApp.">
+<meta name="claude:search" content="Ficha diagnóstica do Método SIL, da Sil (Educação Física): apresentação curta, o método em três letras e oito perguntas de marcar (foco, parte do corpo, caneta, nível, plano com preço, quando começar, dias da semana e horário), com envio das respostas pelo WhatsApp.">
 <meta name="description" content="Um minuto, só marcando opções: me conta o teu foco, o plano e o horário que combinam contigo.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
@@ -80,7 +80,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
     </div>
 
     <div class="met" aria-label="O Método SIL">
-      <div><b>S</b><p><span>Sentir.</span> Antes do peso, tu sente o corpo. O treino do dia parte daí.</p></div>
+      <div><b>S</b><p><span>Sentir.</span> Antes do peso, tu nivela o teu estado. A correria fica do lado de fora.</p></div>
       <div><b>I</b><p><span>Identidade.</span> O corpo muda mais fácil quando a cabeça vai junto.</p></div>
       <div><b>L</b><p><span>Levantar.</span> Força do corpo inteiro, com a tua carga subindo aos poucos.</p></div>
     </div>
@@ -91,7 +91,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- 1 · foco -->
   <section class="step" data-step="1" data-key="foco" data-label="Foco">
-    <span class="eyebrow">1 de 6</span>
+    <span class="eyebrow">1 de 8</span>
     <h2>O que tu mais quer <em class="k">agora</em>?</h2>
     <p class="lead">Marca a que mais pesa hoje.</p>
     <div class="opts" role="radiogroup">
@@ -103,9 +103,22 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
     </div>
   </section>
 
+  <!-- região -->
+  <section class="step" data-key="regiao" data-label="Região">
+    <span class="eyebrow">2 de 8</span>
+    <h2>Qual parte do corpo tu mais quer <em class="k">melhorar</em>?</h2>
+    <p class="lead">A partir da semana 5, o teu treino ganha mais trabalho ali.</p>
+    <div class="opts" role="radiogroup">
+      <button class="opt" role="radio" aria-checked="false"><span class="dot"></span><span class="t">Glúteos e pernas</span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="dot"></span><span class="t">Costas e braços</span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="dot"></span><span class="t">Abdômen e core</span></button>
+      <button class="opt" role="radio" aria-checked="false"><span class="dot"></span><span class="t">O corpo todo</span></button>
+    </div>
+  </section>
+
   <!-- 2 · caneta -->
   <section class="step" data-step="2" data-key="caneta" data-label="Caneta">
-    <span class="eyebrow">2 de 6</span>
+    <span class="eyebrow">3 de 8</span>
     <h2>Tu usa caneta <em class="k">emagrecedora</em>?</h2>
     <p class="lead">Com caneta ou sem, tem lugar pra ti. Isso só me ajuda a cuidar melhor do teu músculo.</p>
     <div class="opts" role="radiogroup">
@@ -117,7 +130,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- 3 · nível -->
   <section class="step" data-step="3" data-key="nivel" data-label="Hoje">
-    <span class="eyebrow">3 de 6</span>
+    <span class="eyebrow">4 de 8</span>
     <h2>Onde tu tá <em class="k">hoje</em>?</h2>
     <p class="lead">Uma turma, três níveis. Cada uma faz a sua versão do treino.</p>
     <div class="opts" role="radiogroup">
@@ -129,7 +142,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- 4 · plano -->
   <section class="step" data-step="4" data-key="plano" data-label="Plano">
-    <span class="eyebrow">4 de 6</span>
+    <span class="eyebrow">5 de 8</span>
     <h2>Qual plano <em class="k">combina</em> contigo?</h2>
     <p class="lead">Valor por aula de 60 minutos. Quanto mais vezes na semana, menor o valor.</p>
     <div class="opts" role="radiogroup">
@@ -141,7 +154,7 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
 
   <!-- 5 · início -->
   <section class="step" data-step="5" data-key="inicio" data-label="Começar">
-    <span class="eyebrow">5 de 6</span>
+    <span class="eyebrow">6 de 8</span>
     <h2>Quando tu quer <em class="k">começar</em>?</h2>
     <p class="lead">Marca o mês que fica melhor pra ti.</p>
     <div class="opts" role="radiogroup">
@@ -152,9 +165,24 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
     </div>
   </section>
 
+  <!-- dias -->
+  <section class="step" data-key="dias" data-label="Dias" data-multi>
+    <span class="eyebrow">7 de 8</span>
+    <h2>Quais dias da semana ficam <em class="k">melhor</em>?</h2>
+    <p class="lead">Marca todos que dão pra ti. Depois eu organizo as turmas e te confirmo.</p>
+    <div class="opts hours multi" role="group">
+      <button class="opt" role="checkbox" aria-checked="false"><span class="dot"></span>Segunda</button>
+      <button class="opt" role="checkbox" aria-checked="false"><span class="dot"></span>Terça</button>
+      <button class="opt" role="checkbox" aria-checked="false"><span class="dot"></span>Quarta</button>
+      <button class="opt" role="checkbox" aria-checked="false"><span class="dot"></span>Quinta</button>
+      <button class="opt" role="checkbox" aria-checked="false"><span class="dot"></span>Sexta</button>
+    </div>
+    <div class="nav"><button class="ghost" data-back>Voltar</button><button class="btn" data-next disabled>Continuar</button></div>
+  </section>
+
   <!-- 6 · horário -->
   <section class="step" data-step="6" data-key="horario" data-label="Horário" data-multi>
-    <span class="eyebrow">6 de 6</span>
+    <span class="eyebrow">8 de 8</span>
     <h2>Qual horário fica <em class="k">melhor</em>?</h2>
     <p class="lead">A agenda abre das 06:00 às 12:00. Pode marcar mais de um.</p>
     <div class="opts hours multi" role="group">
@@ -175,11 +203,13 @@ h2{font-size:clamp(26px,7vw,34px);margin-bottom:8px}
     <p class="lead">Confere as tuas respostas. Eu vejo cada uma e te chamo pra combinar a turma e o horário.</p>
     <dl class="sum" id="sum"></dl>
     <button class="btn" id="send">Enviar pra Sil no WhatsApp</button>
+    <p class="note">Tuas respostas ficam guardadas só com a Sil, para ela te atender e montar as turmas.</p>
     <div class="ok" id="ok">Respostas copiadas. No direct da Sil, é só colar e enviar.</div>
     <div class="nav" style="margin-top:8px"><button class="ghost" data-back>Mudar uma resposta</button></div>
   </section>
 </main>
 
+<script src="../config.js"></script>
 <script>
 /* Número do WhatsApp da Sil, só dígitos com DDI e DDD. */
 var WHATS = "5548999334394";
@@ -187,16 +217,16 @@ var IG = "https://ig.me/m/siluaneantunes";
 
 var steps = [].slice.call(document.querySelectorAll(".step"));
 var cur = 0, ans = {};
+var LAST = steps.length - 1, NQ = LAST - 1;
 var bar = document.getElementById("bar"), cnt = document.getElementById("cnt");
 
 function show(i){
   steps[cur].classList.remove("on");
   cur = i; steps[cur].classList.add("on");
-  var q = Math.min(cur, 6);
-  bar.style.width = (cur === 0 ? 0 : (cur >= 7 ? 100 : q / 6 * 100)) + "%";
-  cnt.textContent = cur === 0 ? "MÉTODO SIL" : (cur >= 7 ? "PRONTO" : cur + " / 6");
+  bar.style.width = (cur === 0 ? 0 : (cur >= LAST ? 100 : cur / NQ * 100)) + "%";
+  cnt.textContent = cur === 0 ? "MÉTODO SIL" : (cur >= LAST ? "PRONTO" : cur + " / " + NQ);
   document.body.style.setProperty("--gy", (cur * 5) + "vh");
-  if (cur === 7) fillSum();
+  if (cur === LAST) fillSum();
   window.scrollTo(0, 0);
   var h = steps[cur].querySelector("h1,h2"); if (h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
 }
@@ -226,7 +256,7 @@ steps.forEach(function(s, i){
   });
 });
 document.querySelectorAll("[data-next]").forEach(function(b){ b.addEventListener("click", function(){ show(cur + 1); }); });
-document.querySelectorAll("[data-back]").forEach(function(b){ b.addEventListener("click", function(){ show(cur === 7 ? 1 : cur - 1); }); });
+document.querySelectorAll("[data-back]").forEach(function(b){ b.addEventListener("click", function(){ show(cur === LAST ? 1 : cur - 1); }); });
 
 function rows(){
   return steps.filter(function(s){ return s.dataset.key; }).map(function(s){
@@ -239,11 +269,33 @@ function fillSum(){
     return "<div><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>";
   }).join("");
 }
+/* Código curto que liga a mensagem do WhatsApp à ficha guardada no painel da Sil. */
+var CODIGO = "SIL-" + (function(){ var c = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", s = "";
+  var r = (window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(new Uint8Array(4)) : [0,0,0,0].map(function(){ return Math.random()*255|0; });
+  for (var i = 0; i < 4; i++) s += c[r[i] % c.length]; return s; })();
 function msg(){
-  return "Oi, Sil! Fiz a ficha diagnóstica do Método SIL.\n\n" + rows().map(function(r){ return r[0] + ": " + r[1]; }).join("\n");
+  return "Oi, Sil! Fiz a ficha diagnóstica do Método SIL.\nFicha " + CODIGO + "\n\n" + rows().map(function(r){ return r[0] + ": " + r[1]; }).join("\n");
+}
+/* Guarda a ficha no painel da Sil (só grava; o site não consegue ler nada). */
+var guardada = false;
+function guardar(){
+  var db = window.SIL_DB || {};
+  if (guardada || !db.url || !db.key) return;
+  guardada = true;
+  var one = function(k){ var v = ans[k]; return v == null ? null : String(v).slice(0, 120); };
+  var many = function(k){ return (ans[k] || []).map(function(x){ return String(x).slice(0, 20); }); };
+  try {
+    fetch(db.url.replace(/\/$/, "") + "/rest/v1/alunas", {
+      method: "POST", keepalive: true,
+      headers: { "apikey": db.key, "Authorization": "Bearer " + db.key, "Content-Type": "application/json", "Prefer": "return=minimal" },
+      body: JSON.stringify({ codigo: CODIGO, foco: one("foco"), regiao: one("regiao"), caneta: one("caneta"), nivel: one("nivel"),
+        plano: one("plano"), inicio: one("inicio"), dias: many("dias"), horarios: many("horario"), consentimento: true })
+    }).catch(function(){ guardada = false; });
+  } catch (e) { guardada = false; }
 }
 document.getElementById("send").addEventListener("click", function(){
   var m = msg();
+  guardar();
   if (WHATS){ window.open("https://wa.me/" + WHATS + "?text=" + encodeURIComponent(m), "_blank"); return; }
   var done = function(){ document.getElementById("ok").style.display = "block"; setTimeout(function(){ window.open(IG, "_blank"); }, 900); };
   if (navigator.clipboard) navigator.clipboard.writeText(m).then(done, done); else done();
