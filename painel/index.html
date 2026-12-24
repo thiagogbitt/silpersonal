@@ -108,6 +108,7 @@ svg.spark{display:block}
    ========================================================================= */
 var CFG = window.SIL_DB || {};
 var REAL = !!(CFG.url && CFG.key && window.supabase);
+var LINK = (location.hash.match(/type=(invite|recovery|signup)/) || [])[1] || ""; /* convite ou senha nova: guardar antes que o login limpe o endereço */
 var sb = REAL ? window.supabase.createClient(CFG.url, CFG.key) : null;
 
 var DIAS = ["Segunda","Terça","Quarta","Quinta","Sexta"];
@@ -171,15 +172,22 @@ async function salvar(fn,ok){try{await fn();if(ok)toast(ok);render();}catch(e){a
 /* ---------- entrada ---------- */
 async function start(){
   if(!REAL){telaLogin();return;}
-  sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY")telaNovaSenha();});
+  var pediuSenha=false;
+  sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY"&&!pediuSenha){pediuSenha=true;telaNovaSenha();}});
   var s=await sb.auth.getSession();
-  if(s.data.session&&!/type=recovery/.test(location.hash))entrar();else if(!/type=recovery/.test(location.hash))telaLogin();
+  if(pediuSenha)return;
+  if(s.data.session&&LINK){pediuSenha=true;telaNovaSenha();}
+  else if(s.data.session)entrar();
+  else if(LINK)telaLogin("Esse link já foi usado ou venceu. Entra com a tua senha ou clica em \"Esqueci a senha\" para receber outro.");
+  else telaLogin();
 }
-function telaLogin(){
+function telaLogin(aviso){
+  if(aviso)history.replaceState(null,"",location.pathname);
   $("#app").innerHTML='<div class="login"><h1>Painel da <span class="k">Sil</span></h1><p class="mu">Fichas, alunas, turmas e evolução. Só a Sil entra aqui.</p>'+
   (REAL?'<form id="lf"><label class="f"><span>E-mail</span><input type="email" id="le" autocomplete="username" required></label><label class="f"><span>Senha</span><input type="password" id="lp" autocomplete="current-password" required></label><button class="btn full">Entrar</button><div class="err" id="lerr"></div><button type="button" class="lnk" id="lfor">Esqueci a senha</button></form>'
   :'<div class="alert" style="margin-bottom:16px">O banco de dados ainda não está ligado. Dá para conhecer o painel com dados de exemplo: nada aqui é de aluna de verdade.</div><button class="btn full" id="ldemo">Ver o painel com dados de exemplo</button>')+'</div>';
   if(!REAL){$("#ldemo").onclick=entrar;return;}
+  if(aviso)$("#lerr").textContent=aviso;
   $("#lf").onsubmit=async function(e){e.preventDefault();$("#lerr").textContent="";
     var r=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value});
     if(r.error){$("#lerr").textContent="E-mail ou senha não conferem.";return;}entrar();};
