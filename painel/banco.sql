@@ -3,9 +3,12 @@
 --
 -- Segurança:
 --  * Quem visita o site (chave pública) só consegue GRAVAR uma ficha nova. Não lê nada.
---  * Só quem faz login (a Sil) lê e edita. O cadastro público fica desligado no painel
---    do Supabase (Authentication > Sign In / Providers > Allow new users to sign up: OFF),
---    então a única conta que existe é a dela.
+--  * Só a equipe (os e-mails da tabela "equipe": Sil e Thiago) lê e edita tudo.
+--  * Desde 2026-12-25 existe o app das alunas (silpersonal.com/app). A aluna entra por
+--    convite (Authentication > Users > Invite) ou, se o cadastro for ligado, criando a
+--    própria conta. Em qualquer caso, não vê nada até a Sil liberar o app para o e-mail
+--    dela no painel; e aí vê só o que é dela (funções app_minha_ficha e minhas_alunas,
+--    e as regras aluna_le). Testado em 2026-12-25 com dados de teste desfeitos.
 --  * Nada se apaga pelo painel: aluna sai de cena mudando o status.
 
 create extension if not exists pgcrypto;
@@ -67,6 +70,23 @@ create table if not exists public.placares (
   obs           text
 );
 
+-- Avaliações livres (desde 2026-12-25) ------------------------------------
+-- A Sil escolhe os testes de cada aluna. Cada linha é um teste num momento:
+-- o nome que ela escreveu, o resultado, a unidade e se subir é melhor.
+-- A tabela "placares" acima (testes fixos) ficou sem uso e não se apaga.
+create table if not exists public.avaliacoes (
+  id           uuid primary key default gen_random_uuid(),
+  criado_em    timestamptz not null default now(),
+  aluna_id     uuid not null references public.alunas(id),
+  data         date not null default current_date,
+  momento      text,                       -- Entrada, Semana 9, Fim do ciclo...
+  teste        text not null check (char_length(teste) between 1 and 80),
+  valor        numeric,
+  unidade      text check (char_length(coalesce(unidade,'')) <= 20),
+  subir_e_bom  boolean not null default true,
+  obs          text
+);
+
 -- Acompanhamento: cargas e anotações do dia a dia --------------------------
 create table if not exists public.registros (
   id          uuid primary key default gen_random_uuid(),
@@ -83,6 +103,88 @@ create table if not exists public.registros (
 -- Para quem rodou a versão anterior deste arquivo
 alter table public.alunas add column if not exists idade int check (idade between 10 and 110);
 
+-- App das alunas (desde 2026-12-25) ----------------------------------------
+alter table public.alunas    add column if not exists email text;
+alter table public.alunas    add column if not exists app_liberado boolean not null default false;
+alter table public.alunas    add column if not exists treino_atual text;
+alter table public.registros add column if not exists visivel_aluna boolean not null default false;
+
+-- Equipe: só quem está aqui usa o painel. Ninguém lê esta lista pelo site.
+create table if not exists public.equipe (email text primary key);
+insert into public.equipe (email) values
+  ('thiagogbittencourt@hotmail.com'), ('siluanee@icloud.com')
+  on conflict do nothing;
+
+-- Treinos do app (desde 2026-12-25) ---------------------------------------
+-- Biblioteca de exercícios (com o vídeo da Sil, quando ela gravar) e os treinos,
+-- cada um com a lista dos exercícios em "itens". "feitos" é o que a aluna marca no app.
+create table if not exists public.exercicios (
+  id        uuid primary key default gen_random_uuid(),
+  criado_em timestamptz not null default now(),
+  nome      text not null check (char_length(nome) between 1 and 80),
+  video_url text check (char_length(coalesce(video_url,'')) <= 300),
+  dica      text check (char_length(coalesce(dica,'')) <= 800)
+);
+create table if not exists public.treinos (
+  id        uuid primary key default gen_random_uuid(),
+  criado_em timestamptz not null default now(),
+  nome      text not null check (char_length(nome) between 1 and 60),
+  grupo     text not null default 'Academia' check (char_length(grupo) between 1 and 40),
+  descricao text check (char_length(coalesce(descricao,'')) <= 800),
+  ordem     int  not null default 0,
+  publicado boolean not null default false,
+  itens     jsonb not null default '[]'::jsonb
+            check (jsonb_typeof(itens) = 'array' and char_length(itens::text) <= 20000)
+);
+create table if not exists public.feitos (
+  id           uuid primary key default gen_random_uuid(),
+  criado_em    timestamptz not null default now(),
+  aluna_id     uuid not null references public.alunas(id),
+  treino_id    uuid not null references public.treinos(id),
+  exercicio_id uuid references public.exercicios(id),
+  data         date not null default current_date,
+  carga_kg     numeric check (carga_kg is null or carga_kg between 0 and 500),
+  reps         int check (reps is null or reps between 0 and 200)
+);
+
+-- Os treinos A, B e C aprovados pela Sil em 2026-12-23 (fase Base), como rascunho.
+-- Só entra se ainda não existe nenhum treino. Ela publica pelo painel.
+do $$ begin
+  if exists (select 1 from public.treinos) then return; end if;
+  insert into public.exercicios (nome)
+  select n from unnest(array['Agachamento com halter','Remada baixa','Elevação pélvica',
+    'Supino com halteres ou na máquina','Prancha','Levantamento terra romeno com halteres',
+    'Puxada frontal','Passada','Desenvolvimento com halteres','Dead bug','Leg press',
+    'Remada com um braço','Abdução','Flexão de braço adaptada','Carregar halteres andando']) n
+  where not exists (select 1 from public.exercicios x where x.nome = n);
+
+  insert into public.treinos (nome, grupo, descricao, ordem, itens)
+  select o.treino, 'Academia',
+         'Fase Base (semanas 1 a 4): 2 séries de 12 a 15, leve, sobrando 3 ou 4 repetições. Foco em técnica.',
+         o.tord,
+         jsonb_agg(jsonb_build_object('exercicio_id', x.id, 'series', '2',
+                   'reps', o.reps, 'obs', o.obs) order by o.ord)
+  from (values
+    ('Treino A',1,1,'Agachamento com halter','12 a 15','Começando do zero: sentar e levantar do banco.'),
+    ('Treino A',1,2,'Remada baixa','12 a 15',''),
+    ('Treino A',1,3,'Elevação pélvica','12 a 15',''),
+    ('Treino A',1,4,'Supino com halteres ou na máquina','12 a 15',''),
+    ('Treino A',1,5,'Prancha','','O tempo, a Sil combina contigo.'),
+    ('Treino B',2,1,'Levantamento terra romeno com halteres','12 a 15',''),
+    ('Treino B',2,2,'Puxada frontal','12 a 15',''),
+    ('Treino B',2,3,'Passada','12 a 15','Começando do zero: leg press no lugar.'),
+    ('Treino B',2,4,'Desenvolvimento com halteres','12 a 15',''),
+    ('Treino B',2,5,'Dead bug','12 a 15',''),
+    ('Treino C',3,1,'Leg press','12 a 15',''),
+    ('Treino C',3,2,'Remada com um braço','12 a 15',''),
+    ('Treino C',3,3,'Abdução','12 a 15',''),
+    ('Treino C',3,4,'Flexão de braço adaptada','12 a 15','Começando do zero: flexão na parede.'),
+    ('Treino C',3,5,'Carregar halteres andando','','A distância, a Sil combina contigo.')
+  ) o(treino, tord, ord, nome, reps, obs)
+  join public.exercicios x on x.nome = o.nome
+  group by o.treino, o.tord;
+end $$;
+
 -- Atualizado_em automático -------------------------------------------------
 create or replace function public.toca_atualizado() returns trigger
 language plpgsql as $$ begin new.atualizado_em = now(); return new; end $$;
@@ -91,10 +193,51 @@ create trigger alunas_atualizado before update on public.alunas
   for each row execute function public.toca_atualizado();
 
 -- Regras de acesso ---------------------------------------------------------
-alter table public.turmas    enable row level security;
-alter table public.alunas    enable row level security;
-alter table public.placares  enable row level security;
-alter table public.registros enable row level security;
+alter table public.turmas     enable row level security;
+alter table public.alunas     enable row level security;
+alter table public.placares   enable row level security;
+alter table public.registros  enable row level security;
+alter table public.avaliacoes enable row level security;
+alter table public.exercicios enable row level security;
+alter table public.treinos    enable row level security;
+alter table public.feitos     enable row level security;
+alter table public.equipe     enable row level security;   -- sem regra: ninguém lê pelo site
+
+-- Quem está logado é da equipe?
+create or replace function public.is_equipe() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.equipe
+                 where lower(email) = lower(coalesce(auth.jwt()->>'email','')));
+$$;
+
+-- As fichas da aluna logada (só se a Sil liberou o app para o e-mail dela)
+create or replace function public.minhas_alunas() returns setof uuid
+language sql stable security definer set search_path = public as $$
+  select id from public.alunas
+  where app_liberado and email is not null
+    and lower(email) = lower(coalesce(auth.jwt()->>'email',''));
+$$;
+
+-- O que a aluna vê de si mesma. Fica de fora o que é só da Sil
+-- (observações, liberação médica, status, WhatsApp, caneta).
+drop function if exists public.app_minha_ficha();
+create function public.app_minha_ficha()
+returns table (id uuid, nome text, objetivo text, foco text, regiao text, nivel text,
+               plano text, dias text[], horarios text[], inicio_em date, treino_atual text,
+               turma text, turma_dias text[], turma_horario text, ficha_em timestamptz)
+language sql stable security definer set search_path = public as $$
+  select a.id, a.nome, a.objetivo, a.foco, a.regiao, a.nivel, a.plano, a.dias, a.horarios,
+         a.inicio_em, a.treino_atual, t.nome, t.dias, t.horario, a.criado_em
+  from public.alunas a left join public.turmas t on t.id = a.turma_id
+  where a.id in (select public.minhas_alunas());
+$$;
+
+revoke all on function public.is_equipe()       from public, anon;
+revoke all on function public.minhas_alunas()   from public, anon;
+revoke all on function public.app_minha_ficha() from public, anon;
+grant execute on function public.is_equipe()       to authenticated;
+grant execute on function public.minhas_alunas()   to authenticated;
+grant execute on function public.app_minha_ficha() to authenticated;
 
 -- Visitante do site: só grava ficha nova, curta, sem poder preencher o que é da Sil.
 drop policy if exists ficha_publica on public.alunas;
@@ -103,23 +246,54 @@ create policy ficha_publica on public.alunas for insert to anon
               and char_length(coalesce(nome,'')) <= 60 and char_length(coalesce(whatsapp,'')) <= 20
               and objetivo is null and observacoes is null and liberacao_medica = false
               and inicio_em is null
+              and email is null and app_liberado = false and treino_atual is null
               and char_length(coalesce(codigo,'') || coalesce(foco,'') || coalesce(regiao,'')
                   || coalesce(caneta,'') || coalesce(nivel,'') || coalesce(plano,'')
                   || coalesce(inicio,'')) <= 600
               and coalesce(array_length(dias,1),0) <= 7
               and coalesce(array_length(horarios,1),0) <= 12);
 
--- A Sil (logada): lê e edita tudo. Sem apagar.
+-- A equipe (Sil e Thiago, logados): lê e edita tudo. Sem apagar.
+-- Antes de 2026-12-25 bastava estar logado; agora é preciso estar na lista "equipe".
 do $$ declare t text; begin
-  foreach t in array array['turmas','alunas','placares','registros'] loop
+  foreach t in array array['turmas','alunas','placares','registros','avaliacoes','exercicios','treinos','feitos'] loop
     execute format('drop policy if exists sil_le on public.%I', t);
     execute format('drop policy if exists sil_grava on public.%I', t);
     execute format('drop policy if exists sil_edita on public.%I', t);
-    execute format('create policy sil_le on public.%I for select to authenticated using (true)', t);
-    execute format('create policy sil_grava on public.%I for insert to authenticated with check (true)', t);
-    execute format('create policy sil_edita on public.%I for update to authenticated using (true) with check (true)', t);
+    execute format('create policy sil_le on public.%I for select to authenticated using (public.is_equipe())', t);
+    execute format('create policy sil_grava on public.%I for insert to authenticated with check (public.is_equipe())', t);
+    execute format('create policy sil_edita on public.%I for update to authenticated using (public.is_equipe()) with check (public.is_equipe())', t);
   end loop;
 end $$;
 
+-- A aluna (logada, com o app liberado): só lê o que é dela.
+drop policy if exists aluna_le on public.avaliacoes;
+create policy aluna_le on public.avaliacoes for select to authenticated
+  using (aluna_id in (select public.minhas_alunas()));
+drop policy if exists aluna_le on public.registros;
+create policy aluna_le on public.registros for select to authenticated
+  using (aluna_id in (select public.minhas_alunas()) and (tipo = 'carga' or visivel_aluna));
+
+-- Treinos: a aluna com o app liberado vê os publicados e a biblioteca de exercícios.
+drop policy if exists aluna_le on public.treinos;
+create policy aluna_le on public.treinos for select to authenticated
+  using (publicado and exists (select 1 from public.minhas_alunas()));
+drop policy if exists aluna_le on public.exercicios;
+create policy aluna_le on public.exercicios for select to authenticated
+  using (exists (select 1 from public.minhas_alunas()));
+-- O que ela marca como feito: vê, marca e desmarca só os dela, e só perto de hoje.
+drop policy if exists aluna_le on public.feitos;
+create policy aluna_le on public.feitos for select to authenticated
+  using (aluna_id in (select public.minhas_alunas()));
+drop policy if exists aluna_marca on public.feitos;
+create policy aluna_marca on public.feitos for insert to authenticated
+  with check (aluna_id in (select public.minhas_alunas())
+              and data between current_date - 1 and current_date + 1);
+drop policy if exists aluna_desmarca on public.feitos;
+create policy aluna_desmarca on public.feitos for delete to authenticated
+  using (aluna_id in (select public.minhas_alunas()) and data >= current_date - 1);
+
 grant insert on public.alunas to anon;
-grant select, insert, update on public.turmas, public.alunas, public.placares, public.registros to authenticated;
+grant select, insert, update on public.turmas, public.alunas, public.placares, public.registros, public.avaliacoes,
+  public.exercicios, public.treinos, public.feitos to authenticated;
+grant delete on public.feitos to authenticated;   -- só a regra aluna_desmarca deixa apagar

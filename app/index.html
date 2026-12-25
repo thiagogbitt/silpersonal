@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Método SIL · Treinos</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Método SIL">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#0d0d0d;--bg2:#141312;--bg3:#1b1a18;--tx:#f4f1ec;--mu:#a9a39a;--g:#c9a86a;--g2:#e3c891;--ln:rgba(201,168,106,.28);--l2:rgba(255,255,255,.08);--ok:#8fbf8a}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100svh;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.2}
+h1{font-size:28px}h2{font-size:21px;margin-bottom:10px}h3{font-size:18px;margin-bottom:8px}
+button,input,textarea{font:inherit;color:inherit}
+.k{color:var(--g2)}.mu{color:var(--mu)}.sm{font-size:13.5px}
+.wrap{max-width:680px;margin:auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:20;background:rgba(13,13,13,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,168,106,.14);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.top .in{max-width:680px;margin:auto;display:flex;align-items:center;gap:10px}
+.logo{font-family:Georgia,serif;font-size:20px}.logo b{color:var(--g);font-weight:400}
+.back{background:none;border:1px solid var(--l2);border-radius:999px;width:38px;height:38px;cursor:pointer;color:var(--tx);font-size:18px;flex:0 0 38px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(13,13,13,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(201,168,106,.16);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav .in{max-width:680px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.nb{background:none;border:0;border-radius:12px;padding:9px 4px;color:var(--mu);cursor:pointer;font-size:13.5px}
+.nb.on{background:rgba(201,168,106,.14);color:var(--g2)}
+.card{background:var(--bg2);border:1px solid var(--l2);border-radius:16px;padding:16px;margin-bottom:12px}
+.hero2{border-color:var(--ln);background:linear-gradient(180deg,rgba(201,168,106,.10),rgba(201,168,106,.02))}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sp{flex:1}
+.up{color:var(--ok)}.dn{color:var(--mu)}
+.code{font-size:12.5px;color:var(--mu);letter-spacing:.05em}
+.pre{white-space:pre-wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:13px 20px;font-weight:600;cursor:pointer;background:linear-gradient(180deg,var(--g2),var(--g));color:#16130d;text-decoration:none}
+.btn.full{width:100%}
+.btn2{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ln);background:none;border-radius:999px;padding:11px 16px;cursor:pointer;color:var(--g2);text-decoration:none}
+.btn2.full{width:100%}
+.lnk{background:none;border:0;color:var(--mu);cursor:pointer;text-decoration:underline;font-size:14.5px;padding:6px 0}
+.login{max-width:400px;margin:9vh auto 0;padding:0 20px 40px}
+.login h1{margin-bottom:6px}.login>p{margin-bottom:22px}
+label.f{display:block;margin-bottom:12px}label.f>span{display:block;font-size:13px;color:var(--mu);margin-bottom:5px}
+input{width:100%;background:var(--bg3);border:1px solid var(--l2);border-radius:12px;padding:12px 13px;outline:none}
+input:focus{border-color:var(--g)}
+.err{color:#f0a3a3;font-size:14px;margin-top:8px;min-height:20px}
+.okmsg{color:#cfe5cc;font-size:14.5px;margin-top:8px}
+.alert{border:1px solid var(--ln);background:rgba(201,168,106,.07);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.demo{background:rgba(224,160,114,.12);color:#e0a072;text-align:center;font-size:13.5px;padding:7px 12px}
+.empty{color:var(--mu);text-align:center;padding:24px 10px}
+svg.spark{display:block;flex:0 0 auto}
+/* início, estilo plataforma de vídeo */
+.capa{position:relative;margin:-18px -16px 18px;min-height:430px;display:flex;align-items:flex-end;overflow:hidden}
+.capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.capa:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,13,.15) 0%,rgba(13,13,13,.1) 35%,rgba(13,13,13,.85) 72%,var(--bg) 100%)}
+.capa .tx{position:relative;z-index:1;padding:0 18px 6px;width:100%}
+.capa .q{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--g)}
+.capa h1{font-size:32px;margin:4px 0 2px}
+.fila{margin:22px 0 4px}
+.fila h2{display:flex;align-items:baseline;gap:8px}
+.trilho{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+.trilho::-webkit-scrollbar{display:none}
+.pc{position:relative;flex:0 0 148px;height:206px;border-radius:14px;overflow:hidden;scroll-snap-align:start;cursor:pointer;border:1px solid var(--l2);background:var(--bg3);text-align:left;padding:0;color:var(--tx)}
+.pc .fu{position:absolute;inset:0;background-size:cover;background-position:center}
+.pc .fu.g1{background:radial-gradient(120% 90% at 20% 0%,rgba(227,200,145,.35),transparent 60%),linear-gradient(160deg,#2a2419,#121110)}
+.pc .fu.g2{background:radial-gradient(120% 90% at 80% 0%,rgba(201,168,106,.30),transparent 60%),linear-gradient(200deg,#262019,#0f0e0d)}
+.pc .fu.g3{background:radial-gradient(120% 90% at 50% 100%,rgba(227,200,145,.28),transparent 60%),linear-gradient(180deg,#151413,#231e16)}
+.pc:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.82))}
+.pc .le{position:absolute;top:10px;left:12px;z-index:1;font-family:Georgia,serif;font-size:54px;line-height:1;color:var(--g2);opacity:.9}
+.pc .nm{position:absolute;left:12px;right:12px;bottom:12px;z-index:1}
+.pc .nm b{display:block;font-family:Georgia,serif;font-weight:400;font-size:18px;line-height:1.15}
+.pc .nm span{font-size:12.5px;color:#d8d2c8}
+.pc .ok{position:absolute;top:10px;right:10px;z-index:1;background:var(--g2);color:#16130d;border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px}
+.pc.on{border-color:var(--g)}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.semana div{border-radius:12px;padding:8px 0;background:var(--bg3);font-size:12.5px;color:var(--mu)}
+.semana div.f{background:rgba(201,168,106,.18);color:var(--g2)}
+.semana div.h{outline:1px solid var(--g)}
+.semana i{display:block;font-style:normal;font-size:15px;margin-top:2px}
+/* treino e exercício */
+.lista .ex{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--l2);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;color:var(--tx)}
+.lista .ex:last-child{border-bottom:0}
+.th{position:relative;width:84px;height:52px;border-radius:10px;flex:0 0 84px;background:var(--bg3) center/cover;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;color:var(--g2);font-size:20px;overflow:hidden}
+.th.v:after{content:"▶";position:absolute;font-family:system-ui;font-size:13px;color:#fff;background:rgba(0,0,0,.45);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.tick{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--l2);flex:0 0 26px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.tick.on{background:var(--g2);border-color:var(--g2);color:#16130d}
+.barra{height:6px;border-radius:99px;background:var(--bg3);overflow:hidden;margin:10px 0 4px}.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--g2));transition:width .3s}
+.video{position:relative;margin:-18px -16px 16px;background:#000;aspect-ratio:16/9}
+.video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video .sem{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;background:radial-gradient(90% 90% at 50% 0%,rgba(201,168,106,.18),transparent 70%),#111}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.chip{background:var(--bg3);border:1px solid var(--l2);border-radius:12px;padding:8px 12px;min-width:84px}
+.chip b{display:block;font-family:Georgia,serif;font-weight:400;font-size:20px;color:var(--g2)}
+.chip span{font-size:12px;color:var(--mu)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.passos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tl{position:relative;padding-left:22px}
+.tl:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--g),rgba(201,168,106,.15))}
+.ev{position:relative;margin-bottom:16px}
+.ev:before{content:"";position:absolute;left:-21px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--g)}
+.ev.rec:before{background:var(--g)}
+.ev .q{font-size:12.5px;color:var(--g);letter-spacing:.08em;text-transform:uppercase}
+.vals{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:6px;font-size:15px}
+.vals span:nth-child(even){text-align:right;color:var(--g2)}
+.lin{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--l2)}.lin:last-child{border-bottom:0}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.dl dt{color:var(--mu)}
+.toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--g2);color:#16130d;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* =========================================================================
+   App da aluna · Método SIL. A aluna entra com o e-mail que a Sil liberou
+   no painel. Vê os treinos publicados (com os vídeos da Sil) e só o que é
+   dela (o banco garante isso). Sem o banco ligado em ../config.js, abre em
+   modo exemplo, com dados fictícios.
+   ========================================================================= */
+var CFG = window.SIL_DB || {};
+var REAL = !!(CFG.url && CFG.key && window.supabase);
+var LINK = (location.hash.match(/type=(invite|recovery|signup|email)/) || [])[1] || "";
+var sb = REAL ? window.supabase.createClient(CFG.url, CFG.key) : null;
+var VOLTA = location.origin + location.pathname;
+var GRUPOS = ["Comece aqui","Academia","Em casa"];
+
+var M = vazio();
+var V = {aba:"inicio"};   /* tela atual: aba, ou treino (t) e exercício (i) */
+
+function vazio(){return {ficha:null,avaliacoes:[],registros:[],treinos:[],exercicios:[],feitos:[]};}
+function $(s,r){return (r||document).querySelector(s);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function hoje(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dt(s){if(!s)return "";var d=new Date(String(s).length===10?s+"T12:00:00":s);return d.toLocaleDateString("pt-BR");}
+function fmt(v){return v==null||v===""?"-":String(v).replace(".",",");}
+function num(v){if(v===""||v==null)return null;var n=Number(String(v).replace(",","."));return isNaN(n)?null:n;}
+function arr(v){return Array.isArray(v)?v:[];}
+function dia(s){return String(s||"").slice(0,10);}
+function uid(){return (crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));}
+function toast(t){var e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display="none";},2200);}
+function spark(v){v=v.filter(function(x){return x!=null;});if(v.length<2)return "";
+  var mn=Math.min.apply(0,v),mx=Math.max.apply(0,v),r=mx-mn||1,w=80,hh=26;
+  var pts=v.map(function(x,i){return (i/(v.length-1)*w).toFixed(1)+","+(hh-3-(x-mn)/r*(hh-6)).toFixed(1);}).join(" ");
+  return '<svg class="spark" width="'+w+'" height="'+hh+'" viewBox="0 0 '+w+' '+hh+'" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="#c9a86a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+
+/* vídeo: YouTube (pode ser não listado), Vimeo ou arquivo .mp4 */
+function ytId(u){var m=String(u||"").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?m[1]:"";}
+function vmId(u){var m=String(u||"").match(/vimeo\.com\/(?:video\/)?(\d+)/);return m?m[1]:"";}
+function thumb(u){var y=ytId(u);return y?"https://i.ytimg.com/vi/"+y+"/mqdefault.jpg":"";}
+function player(u){var y=ytId(u),v=vmId(u);
+  if(y)return '<iframe src="https://www.youtube-nocookie.com/embed/'+y+'?rel=0&modestbranding=1&playsinline=1" title="Vídeo do exercício" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  if(v)return '<iframe src="https://player.vimeo.com/video/'+v+'?dnt=1" title="Vídeo do exercício" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>';
+  if(/^https:\/\/.+\.mp4(\?|$)/i.test(u||""))return '<video src="'+esc(u)+'" controls playsinline preload="metadata"></video>';
+  return '<div class="sem"><div style="font-family:Georgia,serif;font-size:22px;color:var(--g2)">Vídeo em breve</div><div class="mu sm">A Sil está gravando este exercício.</div></div>';}
+
+/* ---------- entrada ---------- */
+async function start(){
+  if(!REAL){telaLogin();return;}
+  var pediu=false;
+  sb.auth.onAuthStateChange(function(ev){if(ev==="PASSWORD_RECOVERY"&&!pediu){pediu=true;telaSenha();}});
+  var s=await sb.auth.getSession();
+  if(pediu)return;
+  if(s.data.session&&(LINK==="recovery"||LINK==="invite")){pediu=true;telaSenha();}
+  else if(s.data.session)entrar();
+  else if(LINK)telaLogin("Esse link já foi usado ou venceu. Entra com o teu e-mail e senha, ou pede um link novo em \"Esqueci a senha\".");
+  else telaLogin();
+}
+function telaLogin(aviso){
+  if(aviso)history.replaceState(null,"",location.pathname);
+  $("#app").innerHTML='<div class="login"><div class="logo" style="margin-bottom:26px">Sil<b>.</b></div><h1>Método SIL</h1><p class="mu">Teus treinos com os vídeos da Sil, tuas avaliações e os recados dela, num lugar só.</p>'+
+    (REAL?'<form id="lf"><label class="f"><span>E-mail</span><input type="email" id="le" autocomplete="username" required></label><label class="f"><span>Senha</span><input type="password" id="lp" autocomplete="current-password" required></label>'+
+      '<button class="btn full">Entrar</button><div class="err" id="lerr"></div></form>'+
+      '<button class="lnk" id="lfor">Esqueci a senha</button><p class="mu sm" style="margin-top:14px">Primeira vez? A Sil te manda um convite por e-mail. É só abrir, criar a tua senha e pronto.</p>'
+    :'<div class="alert" style="margin-bottom:16px">O app ainda não está ligado ao banco. Dá para ver como ele fica com dados de exemplo.</div><button class="btn full" id="ldemo">Ver com dados de exemplo</button>')+'</div>';
+  if(!REAL){$("#ldemo").onclick=entrar;return;}
+  if(aviso)$("#lerr").textContent=aviso;
+  $("#lfor").onclick=async function(){var em=$("#le").value.trim();if(!em){$("#lerr").textContent="Escreve o teu e-mail primeiro.";return;}
+    await sb.auth.resetPasswordForEmail(em,{redirectTo:VOLTA});$("#lerr").className="okmsg";$("#lerr").textContent="Se o e-mail estiver certo, chega um link para criar a senha nova.";};
+  $("#lf").onsubmit=async function(e){e.preventDefault();$("#lerr").className="err";$("#lerr").textContent="";
+    var r=await sb.auth.signInWithPassword({email:$("#le").value.trim(),password:$("#lp").value});
+    if(r.error){$("#lerr").textContent="E-mail ou senha não conferem.";return;}
+    entrar();};
+}
+function telaSenha(){
+  $("#app").innerHTML='<div class="login"><div class="logo" style="margin-bottom:26px">Sil<b>.</b></div><h1>Senha nova</h1><p class="mu">Escolhe a senha que tu vai usar no app.</p><form id="nf"><label class="f"><span>Senha nova (mínimo 8 letras ou números)</span><input type="password" id="np" minlength="8" autocomplete="new-password" required></label><button class="btn full">Salvar e entrar</button><div class="err" id="nerr"></div></form></div>';
+  $("#nf").onsubmit=async function(e){e.preventDefault();var r=await sb.auth.updateUser({password:$("#np").value});if(r.error){$("#nerr").textContent=r.error.message;return;}history.replaceState(null,"",location.pathname);entrar();};
+}
+async function sair(){if(REAL)await sb.auth.signOut();M=vazio();V={aba:"inicio"};telaLogin();}
+
+async function entrar(){
+  if(LINK)history.replaceState(null,"",location.pathname);
+  $("#app").innerHTML='<div class="empty">Carregando…</div>';
+  if(!REAL){M=exemplo();history.replaceState(V,"");render();return;}
+  try{
+    var f=await sb.rpc("app_minha_ficha");if(f.error)throw f.error;
+    M.ficha=(f.data||[])[0]||null;
+    if(!M.ficha){
+      var eq=await sb.rpc("is_equipe");
+      $("#app").innerHTML='<div class="login"><div class="logo" style="margin-bottom:26px">Sil<b>.</b></div><h1>Quase lá</h1><p class="mu">'+
+        (eq.data===true?'Esse acesso é da equipe. O lugar de vocês é o painel.</p><a class="btn full" href="../painel/">Abrir o painel</a>':
+        'Teu acesso ainda não foi liberado. Avisa a Sil qual e-mail tu usou aqui: ela libera no painel e aí tudo aparece.</p>')+
+        '<button class="lnk" id="bs" style="margin-top:14px">Sair</button></div>';
+      $("#bs").onclick=sair;return;}
+    var ts=[["avaliacoes","data"],["registros","data"],["treinos","ordem"],["exercicios","nome"],["feitos","data"]];
+    var rs=await Promise.all(ts.map(function(t){return sb.from(t[0]).select("*").order(t[1]);}));
+    rs.forEach(function(r,i){if(r.error)throw r.error;M[ts[i][0]]=r.data||[];});
+  }catch(e){$("#app").innerHTML='<div class="login"><div class="alert">Não consegui abrir agora: '+esc(e.message||e)+'</div><button class="lnk" id="bs" style="margin-top:14px">Sair</button></div>';$("#bs").onclick=sair;return;}
+  history.replaceState(V,"");render();
+}
+
+/* ---------- navegação (o botão voltar do celular funciona) ---------- */
+function ir(v){V=v;history.pushState(v,"");render();scrollTo(0,0);}
+window.addEventListener("popstate",function(e){if(!M.ficha)return;V=e.state||{aba:"inicio"};render();});
+function paraTreino(){if(history.state&&history.state.i!=null)history.back();else ir({t:V.t});scrollTo(0,0);}
+function voltar(){if(history.state&&(history.state.t||history.state.info))history.back();else ir({aba:"inicio"});}
+
+/* ---------- dados ---------- */
+function exDe(id){return M.exercicios.find(function(x){return x.id===id;});}
+function trDe(id){return M.treinos.find(function(x){return x.id===id;});}
+function itens(t){return arr(t&&t.itens).filter(function(i){return exDe(i.exercicio_id);});}
+function feitoHoje(t,exId){return M.feitos.find(function(f){return f.treino_id===t.id&&f.exercicio_id===exId&&f.data===hoje();});}
+function vezes(t){var d={};M.feitos.forEach(function(f){if(f.treino_id===t.id)d[f.data]=1;});return Object.keys(d).length;}
+function letra(n){var p=String(n||"").trim().split(/\s+/),u=p[p.length-1]||"";return u.length<=2?u.toUpperCase():u.charAt(0).toUpperCase();}
+function grupos(){var g={},o=[];M.treinos.slice().sort(function(a,b){return (a.ordem||0)-(b.ordem||0);}).forEach(function(t){var k=t.grupo||"Academia";if(!g[k]){g[k]=[];o.push(k);}g[k].push(t);});
+  o.sort(function(a,b){var ia=GRUPOS.indexOf(a),ib=GRUPOS.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});return o.map(function(k){return [k,g[k]];});}
+/* o treino de hoje: o seguinte ao último que ela fez, na fileira dele */
+function treinoDoDia(){
+  var feito=M.feitos.slice().sort(function(a,b){return a.data<b.data?1:a.data>b.data?-1:(a.criado_em<b.criado_em?1:-1);})[0];
+  var gs=grupos();if(!gs.length)return null;
+  if(feito){var t=trDe(feito.treino_id);
+    if(t){if(feito.data===hoje()){var falta=itens(t).some(function(i){return !feitoHoje(t,i.exercicio_id);});if(falta)return t;}
+      var g=gs.find(function(x){return x[0]===(t.grupo||"Academia");});if(g){var l=g[1],i=l.indexOf(t);return l[(i+1)%l.length];}}}
+  var ac=gs.find(function(x){return x[0]==="Academia";})||gs.find(function(x){return x[0]!=="Comece aqui";})||gs[0];return ac[1][0];
+}
+async function marcar(t,i,carga,reps){
+  var row={aluna_id:M.ficha.id,treino_id:t.id,exercicio_id:i.exercicio_id,data:hoje(),carga_kg:carga,reps:reps};
+  if(!REAL){row.id=uid();row.criado_em=new Date().toISOString();M.feitos.push(row);return;}
+  var r=await sb.from("feitos").insert(row).select().single();if(r.error)throw r.error;M.feitos.push(r.data);
+}
+async function desmarcar(f){
+  if(REAL){var r=await sb.from("feitos").delete().eq("id",f.id);if(r.error)throw r.error;}
+  M.feitos=M.feitos.filter(function(x){return x.id!==f.id;});
+}
+
+/* ---------- telas ---------- */
+var ABAS=[["inicio","Início"],["jornada","Jornada"],["recados","Recados"],["eu","Eu"]];
+function render(){
+  if(!M.ficha)return;
+  var dentro=V.t||V.info;
+  var h=(REAL?"":'<div class="demo">Modo exemplo: nada aqui é de aluna de verdade.</div>')+
+    (dentro?'<div class="top"><div class="in"><button class="back" id="bk" aria-label="Voltar">←</button><span class="sp"></span><div class="logo">Sil<b>.</b></div></div></div>':
+     (V.aba==="inicio"?"":'<div class="top"><div class="in"><div class="logo">Sil<b>.</b></div><span class="sp"></span><span class="mu sm">Método SIL</span></div></div>'))+
+    '<div class="wrap" id="main"></div>'+
+    '<nav class="nav"><div class="in">'+ABAS.map(function(a){var n=a[0]==="recados"?recados().length:0;return '<button class="nb'+(!dentro&&V.aba===a[0]?" on":"")+'" data-a="'+a[0]+'">'+a[1]+(n?' <span class="k">'+n+'</span>':"")+'</button>';}).join("")+'</div></nav>';
+  $("#app").innerHTML=h;
+  document.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){ir({aba:b.dataset.a});};});
+  if($("#bk"))$("#bk").onclick=voltar;
+  if(V.info)vInfo(V.info);
+  else if(V.t&&V.i!=null)vExercicio();
+  else if(V.t)vTreino();
+  else ({inicio:vInicio,jornada:vJornada,recados:vRecados,eu:vEu})[V.aba]();
+}
+
+function cartaoTreino(t,k){
+  var it=itens(t),c=it.length?it.map(function(i){return thumb(exDe(i.exercicio_id).video_url);}).find(Boolean):"";
+  var hj=it.length&&it.every(function(i){return feitoHoje(t,i.exercicio_id);}),n=vezes(t);
+  return '<button class="pc'+(hj?" on":"")+'" data-t="'+t.id+'"><span class="fu'+(c?"":" g"+(k%3+1))+'"'+(c?' style="background-image:url('+c+');filter:brightness(.55) saturate(.8)"':"")+'></span>'+
+    (c?"":'<span class="le">'+esc(letra(t.nome))+'</span>')+(hj?'<span class="ok">feito hoje</span>':"")+
+    '<span class="nm"><b>'+esc(t.nome)+'</b><span>'+it.length+' exercício'+(it.length===1?"":"s")+(n?" · feito "+n+"x":"")+'</span></span></button>';
+}
+function vInicio(){
+  var f=M.ficha,nome=(f.nome||"").split(" ")[0],td=treinoDoDia();
+  var h='<div class="capa"><img src="../img/sil-hero.jpg" alt=""><div class="tx"><div class="q">Método SIL</div><h1>Oi'+(nome?", "+esc(nome):"")+'.</h1>';
+  if(td){var it=itens(td),fe=it.filter(function(i){return feitoHoje(td,i.exercicio_id);}).length;
+    h+='<p class="mu" style="margin-bottom:14px">'+(fe?"Tu já começou o "+esc(td.nome)+" hoje: "+fe+" de "+it.length+".":"Teu treino de hoje: <span class=\"k\">"+esc(td.nome)+"</span>.")+'</p><button class="btn full" id="bhj">'+(fe?"Continuar":"Começar o "+esc(td.nome))+'</button>';}
+  else h+='<p class="mu">A Sil está montando os teus treinos. Eles aparecem aqui.</p>';
+  h+='</div></div>';
+  if(f.treino_atual)h+='<div class="card hero2"><div class="code" style="margin-bottom:4px">A SIL AJUSTOU PARA TI</div><div class="pre">'+esc(f.treino_atual)+'</div></div>';
+  // a semana
+  var ds=[],d0=new Date();d0.setHours(12,0,0,0);var dw=(d0.getDay()+6)%7;
+  for(var i=0;i<7;i++){var d=new Date(d0.getTime()+(i-dw)*864e5),s=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");ds.push(s);}
+  var fs={};M.feitos.forEach(function(x){fs[x.data]=1;});var nsem=ds.filter(function(s){return fs[s];}).length;
+  h+='<div class="fila"><h2>Tua semana <span class="mu sm">'+(nsem?nsem+" dia"+(nsem>1?"s":"")+" de treino":"ainda sem treino marcado")+'</span></h2><div class="semana">'+
+    ["S","T","Q","Q","S","S","D"].map(function(l,i){return '<div class="'+(fs[ds[i]]?"f":"")+(ds[i]===hoje()?" h":"")+'">'+l+'<i>'+(fs[ds[i]]?"●":"·")+'</i></div>';}).join("")+'</div></div>';
+  // fileiras
+  var k=0;
+  h+='<div class="fila"><h2>Comece aqui</h2><div class="trilho">'+
+    '<button class="pc" data-info="metodo"><span class="fu g1"></span><span class="le">SIL</span><span class="nm"><b>O Método SIL</b><span>Sentir, Identidade, Levantar</span></span></button>'+
+    '<button class="pc" data-info="como"><span class="fu g2"></span><span class="le">?</span><span class="nm"><b>Como usar o app</b><span>em 1 minuto</span></span></button>'+
+    grupos().filter(function(g){return g[0]==="Comece aqui";}).map(function(g){return g[1].map(function(t){return cartaoTreino(t,k++);}).join("");}).join("")+'</div></div>';
+  grupos().filter(function(g){return g[0]!=="Comece aqui";}).forEach(function(g){
+    h+='<div class="fila"><h2>'+esc(g[0])+'</h2><div class="trilho">'+g[1].map(function(t){return cartaoTreino(t,k++);}).join("")+'</div></div>';});
+  if(!M.treinos.length)h+='<div class="empty">Os treinos aparecem aqui quando a Sil publicar.</div>';
+  $("#main").innerHTML=h;
+  if($("#bhj"))$("#bhj").onclick=function(){var it=itens(td),p=it.findIndex(function(i){return !feitoHoje(td,i.exercicio_id);});if(p>0){history.pushState({t:td.id},"");}ir(p>0?{t:td.id,i:p}:{t:td.id});};
+  ligarCartoes();
+}
+function ligarCartoes(){
+  document.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){ir({t:b.dataset.t});};});
+  document.querySelectorAll("[data-info]").forEach(function(b){b.onclick=function(){ir({info:b.dataset.info});};});
+}
+function vInfo(q){
+  var h;
+  if(q==="metodo")h='<h1>O Método <span class="k">SIL</span></h1><p class="mu" style="margin:6px 0 18px">Três partes em toda aula.</p>'+
+    [["S","Sentir","Os primeiros minutos são para nivelar o estado: respiração, atenção no corpo, e a correria do dia fica do lado de fora."],
+     ["I","Identidade","No fim da aula, uns minutos de conversa com a Sil: o espelho, o olhar dos outros, a fome, virar mulher que treina."],
+     ["L","Levantar","Força no corpo inteiro, com a carga anotada e subindo aos poucos."]].map(function(x){return '<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="font-family:Georgia,serif;font-size:40px;line-height:1;color:var(--g2);width:38px">'+x[0]+'</div><div><h3 style="margin-bottom:4px">'+x[1]+'</h3><p class="mu">'+x[2]+'</p></div></div></div>';}).join("")+
+    '<div class="card hero2"><h3>Dia ruim?</h3><p>Ninguém falta por estar mal, só ajusta.</p><div class="dl" style="margin-top:10px"><dt>Pronta</dt><dd>treino completo</dd><dt>Cansada</dt><dd>uma série a menos e carga mais leve</dd><dt>Com dor ou sem energia</dt><dd>mobilidade e técnica</dd></div></div>';
+  else h='<h1>Como usar o app</h1><p class="mu" style="margin:6px 0 18px">Leva menos de um minuto.</p>'+
+    [["1","Escolhe o treino","Na tela de início, o treino do dia já aparece em cima. Os outros ficam nas fileiras."],
+     ["2","Assiste antes de fazer","Cada exercício tem o vídeo da Sil mostrando o movimento e a dica dela."],
+     ["3","Marca e anota a carga","Toca em Feito e, se quiser, escreve a carga que tu usou. A Sil vê e ajusta contigo."],
+     ["4","Acompanha a jornada","Na aba Jornada ficam as tuas avaliações, as cargas subindo e os recados da Sil."]].map(function(x){return '<div class="lin"><div class="tick on">'+x[0]+'</div><div><b>'+x[1]+'</b><div class="mu sm">'+x[2]+'</div></div></div>';}).join("")+
+    '<div class="card" style="margin-top:16px"><h3>Deixar na tela do celular</h3><p class="mu sm">No iPhone: botão de compartilhar e "Adicionar à Tela de Início". No Android: menu do navegador e "Adicionar à tela inicial".</p></div>';
+  $("#main").innerHTML=h;
+}
+function vTreino(){
+  var t=trDe(V.t);if(!t){ir({aba:"inicio"});return;}
+  var it=itens(t),fe=it.filter(function(i){return feitoHoje(t,i.exercicio_id);}).length,f=M.ficha;
+  var h='<div class="q code" style="color:var(--g);letter-spacing:.12em;text-transform:uppercase">'+esc(t.grupo||"Academia")+'</div><h1 style="margin:2px 0 8px">'+esc(t.nome)+'</h1>'+
+    (t.descricao?'<p class="mu pre" style="margin-bottom:12px">'+esc(t.descricao)+'</p>':"")+
+    (f.treino_atual?'<div class="card hero2"><div class="code" style="margin-bottom:4px">A SIL AJUSTOU PARA TI</div><div class="pre">'+esc(f.treino_atual)+'</div></div>':"")+
+    '<div class="barra"><i style="width:'+(it.length?fe/it.length*100:0)+'%"></i></div><div class="row sm mu" style="margin-bottom:14px"><span>Hoje: '+fe+' de '+it.length+'</span><span class="sp"></span><span>'+(vezes(t)?"feito "+vezes(t)+"x":"primeira vez")+'</span></div>'+
+    (it.length?'<button class="btn full" id="bini" style="margin-bottom:16px">'+(fe===it.length?"Ver de novo":fe?"Continuar":"Iniciar")+'</button>':"");
+  h+='<div class="card lista" style="padding:4px 14px">'+(it.length?it.map(function(i,k){var e=exDe(i.exercicio_id),th=thumb(e.video_url),ok=feitoHoje(t,i.exercicio_id);
+    return '<button class="ex" data-i="'+k+'"><span class="th'+(e.video_url?" v":"")+'"'+(th?' style="background-image:url('+th+')"':"")+'>'+(th?"":(k+1))+'</span><span style="flex:1;min-width:0"><b style="font-weight:600">'+esc(e.nome)+'</b><span class="mu sm" style="display:block">'+serie(i)+(e.video_url?"":" · vídeo em breve")+'</span></span><span class="tick'+(ok?" on":"")+'">'+(ok?"✓":"")+'</span></button>';}).join(""):'<p class="mu" style="padding:12px 0">A Sil ainda vai colocar os exercícios.</p>')+'</div>';
+  $("#main").innerHTML=h;
+  if($("#bini"))$("#bini").onclick=function(){var p=it.findIndex(function(i){return !feitoHoje(t,i.exercicio_id);});ir({t:t.id,i:p<0?0:p});};
+  document.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){ir({t:t.id,i:Number(b.dataset.i)});};});
+}
+function serie(i){var s=[];if(i.series)s.push(i.series+(i.reps?" × "+i.reps:" séries"));else if(i.reps)s.push(i.reps+" repetições");return s.join("")||"a Sil combina contigo";}
+function ultimaCarga(exId){var l=M.feitos.filter(function(f){return f.exercicio_id===exId&&f.carga_kg!=null&&f.data!==hoje();}).sort(function(a,b){return a.data<b.data?1:-1;});return l[0];}
+function vExercicio(){
+  var t=trDe(V.t),it=itens(t);if(!t||!it[V.i]){ir(t?{t:V.t}:{aba:"inicio"});return;}
+  var i=it[V.i],e=exDe(i.exercicio_id),ok=feitoHoje(t,i.exercicio_id),ul=ultimaCarga(e.id),ult=V.i===it.length-1;
+  var h='<div class="video">'+player(e.video_url)+'</div>'+
+    '<div class="code">'+esc(t.nome).toUpperCase()+' · EXERCÍCIO '+(V.i+1)+' DE '+it.length+'</div><h1 style="margin:4px 0 2px">'+esc(e.nome)+'</h1>'+
+    '<div class="chips">'+(i.series?'<div class="chip"><b>'+esc(i.series)+'</b><span>séries</span></div>':"")+(i.reps?'<div class="chip"><b>'+esc(i.reps)+'</b><span>repetições</span></div>':"")+(ul?'<div class="chip"><b>'+fmt(ul.carga_kg)+' kg</b><span>da última vez</span></div>':"")+'</div>'+
+    (i.obs?'<div class="card hero2" style="padding:12px 14px"><div class="pre">'+esc(i.obs)+'</div></div>':"")+
+    (e.dica?'<div class="card"><div class="code" style="margin-bottom:4px">DICA DA SIL</div><div class="pre">'+esc(e.dica)+'</div></div>':"");
+  if(ok)h+='<div class="card" style="border-color:var(--g)"><div class="row"><span class="tick on">✓</span><b>Feito hoje</b>'+(ok.carga_kg!=null?'<span class="mu">· '+fmt(ok.carga_kg)+' kg'+(ok.reps?" × "+ok.reps:"")+'</span>':"")+'<span class="sp"></span><button class="lnk" id="bdes">desfazer</button></div></div>';
+  else h+='<form id="ff" class="card"><div class="duas"><label class="f"><span>Carga que usei (kg)</span><input type="text" inputmode="decimal" id="fk" placeholder="'+(ul?fmt(ul.carga_kg):"opcional")+'"></label><label class="f"><span>Repetições</span><input type="text" inputmode="numeric" id="fr" placeholder="opcional"></label></div><button class="btn full">Feito</button><div class="err" id="ferr" style="min-height:0"></div></form>';
+  h+='<div class="passos"><button class="btn2" id="bant"'+(V.i?"":" disabled style=\"opacity:.35\"")+'>← Anterior</button><button class="btn2" id="bprx">'+(ult?"Ver o treino":"Próximo →")+'</button></div>';
+  $("#main").innerHTML=h;
+  var vai=function(n){V={t:t.id,i:n};history.replaceState(V,"");render();scrollTo(0,0);};
+  if(V.i)$("#bant").onclick=function(){vai(V.i-1);};
+  $("#bprx").onclick=function(){if(ult)paraTreino();else vai(V.i+1);};
+  if($("#bdes"))$("#bdes").onclick=async function(){try{await desmarcar(ok);render();}catch(er){alert("Não consegui desfazer: "+(er.message||er));}};
+  if($("#ff"))$("#ff").onsubmit=async function(ev){ev.preventDefault();
+    var c=num($("#fk").value),r=num($("#fr").value);
+    if(($("#fk").value.trim()&&(c==null||c<0||c>500))||($("#fr").value.trim()&&(r==null||r<0||r>200||r%1))){$("#ferr").textContent="Confere os números: carga em kg e repetições inteiras.";return;}
+    var b=ev.submitter||$("#ff button");b.disabled=true;
+    try{await marcar(t,i,c,r);}catch(er){b.disabled=false;$("#ferr").textContent="Não consegui marcar: "+(er.message||er);return;}
+    var tudo=it.every(function(x){return feitoHoje(t,x.exercicio_id);});
+    if(tudo){toast("Treino feito. Boa!");paraTreino();}
+    else if(!ult){toast("Feito");vai(V.i+1);}
+    else render();};
+}
+function recados(){return M.registros.filter(function(r){return r.tipo==="nota";}).sort(function(a,b){return a.data<b.data?1:a.data>b.data?-1:(a.criado_em<b.criado_em?1:-1);});}
+function testes(){var g={},o=[];M.avaliacoes.slice().sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:0;}).forEach(function(v){var k=String(v.teste||"").trim().toLowerCase();if(!k)return;if(!g[k]){g[k]=[];o.push(k);}g[k].push(v);});return o.map(function(k){return g[k];});}
+function cargas(){ // o que a Sil anotou e o que ela marcou no app, juntos por exercício
+  var ex={},o=[];
+  function add(n,data,kg,reps){n=String(n||"").trim();if(!n||kg==null)return;var k=n.toLowerCase();if(!ex[k]){ex[k]={nome:n,l:[]};o.push(k);}ex[k].l.push({data:data,kg:kg,reps:reps});}
+  M.registros.forEach(function(r){if(r.tipo==="carga")add(r.exercicio,r.data,r.carga_kg,r.reps);});
+  M.feitos.forEach(function(f){var e=exDe(f.exercicio_id);if(e)add(e.nome,f.data,f.carga_kg,f.reps);});
+  return o.map(function(k){ex[k].l.sort(function(a,b){return a.data<b.data?-1:1;});return ex[k];});
+}
+function vJornada(){
+  var f=M.ficha,h='<h1>Tua jornada</h1><p class="mu" style="margin:4px 0 18px">Aqui tu compara tu com tu mesma.</p>';
+  var ts=testes().filter(function(l){return l.length>1;});
+  if(ts.length){
+    h+='<div class="card hero2"><h3>Desde a tua primeira avaliação</h3>'+ts.map(function(l){var a=l[0],u=l[l.length-1],d=Math.round((u.valor-a.valor)*10)/10,un=u.unidade?" "+esc(u.unidade):"";
+      var bom=d===0?null:(u.subir_e_bom!==false?d>0:d<0);
+      return '<div class="lin"><div style="flex:1;min-width:0"><div>'+esc(u.teste)+'</div><div class="code">'+fmt(a.valor)+un+' → '+fmt(u.valor)+un+'</div></div>'+spark(l.map(function(v){return v.valor;}))+
+      '<div class="'+(bom?"up":"dn")+'" style="min-width:70px;text-align:right;font-weight:600">'+(d>0?"+":"")+fmt(d)+un+'</div></div>';}).join("")+'</div>';
+  }
+  var cg=cargas();
+  h+='<div class="card"><h3>Tuas cargas</h3>'+(cg.length?cg.map(function(c){var a=c.l[0],u=c.l[c.l.length-1];
+    return '<div class="lin"><div style="flex:1;min-width:0"><div>'+esc(c.nome)+'</div><div class="code">'+(c.l.length>1?"começou com "+fmt(a.kg)+" kg":"desde "+dt(u.data))+'</div></div>'+spark(c.l.map(function(x){return x.kg;}))+
+    '<div style="text-align:right;min-width:74px"><b class="k">'+fmt(u.kg)+' kg</b>'+(u.reps?'<div class="mu sm">× '+u.reps+'</div>':"")+'</div></div>';}).join(""):'<p class="mu">Quando tu anotar a carga nos treinos, ou a Sil anotar na aula, elas aparecem aqui subindo.</p>')+'</div>';
+  var ev=[];
+  if(f.ficha_em)ev.push({d:dia(f.ficha_em),q:"O começo",t:"Tu fez a ficha diagnóstica",x:f.objetivo?"O que tu queria: "+f.objetivo:""});
+  if(f.inicio_em)ev.push({d:f.inicio_em,q:"Primeira aula",t:"Tu começou a treinar com a Sil"+(f.turma?" na "+f.turma:""),x:""});
+  var mom={};M.avaliacoes.forEach(function(v){var k=v.data+"|"+(v.momento||"");(mom[k]=mom[k]||{d:v.data,m:v.momento,l:[]}).l.push(v);});
+  Object.keys(mom).forEach(function(k){var m=mom[k];ev.push({d:m.d,q:m.m||"Avaliação",t:"Avaliação",vals:m.l});});
+  recados().forEach(function(r){ev.push({d:r.data,q:"Recado da Sil",t:"",x:r.texto,rec:1});});
+  var ses={};M.feitos.forEach(function(x){var k=x.data+"|"+x.treino_id;ses[k]=ses[k]||{d:x.data,t:trDe(x.treino_id),n:0};ses[k].n++;});
+  Object.keys(ses).forEach(function(k){var s=ses[k];if(s.t)ev.push({d:s.d,q:"Treino",t:s.t.nome+" · "+s.n+" de "+itens(s.t).length+" exercícios"});});
+  ev.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0;});
+  h+='<h2 style="margin-top:22px">Linha do tempo</h2>';
+  h+=ev.length?'<div class="tl">'+ev.map(function(e){return '<div class="ev'+(e.rec?" rec":"")+'"><div class="q">'+esc(e.q)+' · '+dt(e.d)+'</div>'+(e.t?'<div>'+esc(e.t)+'</div>':"")+
+    (e.x?'<div class="'+(e.rec?"pre":"mu sm")+'" style="margin-top:2px">'+esc(e.x)+'</div>':"")+
+    (e.vals?'<div class="vals">'+e.vals.map(function(v){return '<span>'+esc(v.teste)+'</span><span>'+fmt(v.valor)+(v.unidade?" "+esc(v.unidade):"")+'</span>';}).join("")+'</div>':"")+'</div>';}).join("")+'</div>'
+    :'<div class="empty">Tua jornada começa na primeira avaliação com a Sil.</div>';
+  $("#main").innerHTML=h;
+}
+function vRecados(){
+  var l=recados(),h='<h1>Recados da Sil</h1><p class="mu" style="margin:4px 0 18px">O retorno dela sobre as tuas aulas.</p>';
+  h+=l.length?l.map(function(r){return '<div class="card"><div class="code" style="margin-bottom:4px">'+dt(r.data)+'</div><div class="pre">'+esc(r.texto)+'</div></div>';}).join(""):'<div class="empty">Ainda sem recados. Eles chegam depois das aulas.</div>';
+  $("#main").innerHTML=h;
+}
+function vEu(){
+  var f=M.ficha;
+  var h='<h1>Eu</h1><p class="mu" style="margin:4px 0 18px">O que tu contou na ficha e o que tu quer melhorar.</p>';
+  h+='<div class="card hero2"><h3>O que eu quero</h3>'+(f.objetivo?'<p class="pre">'+esc(f.objetivo)+'</p>':'<p class="mu">Teu objetivo, nas tuas palavras, a Sil anota na primeira conversa.</p>')+'</div>';
+  h+='<div class="card"><dl class="dl">'+[["Turma",f.turma?f.turma+(f.turma_horario?" · "+f.turma_horario:""):""],["Foco",f.foco],["Parte do corpo",f.regiao],["Quando comecei",f.nivel],["Plano",f.plano],["Dias",arr(f.dias).join(", ")],["Horários",arr(f.horarios).join(", ")]].filter(function(r){return r[1];}).map(function(r){return "<dt>"+r[0]+"</dt><dd>"+esc(r[1])+"</dd>";}).join("")+'</dl>'+
+    (f.regiao?'<p class="mu sm" style="margin-top:10px">A partir da semana 5, o teu treino ganha mais trabalho na parte que tu escolheu.</p>':"")+'</div>';
+  h+='<div class="card"><h3>Teus dados</h3><p class="mu sm">Só tu e a Sil veem o que está aqui. Para mudar alguma coisa, fala com ela.</p></div>';
+  h+='<button class="btn2 full" id="bcomo" style="margin-bottom:10px">Como usar o app</button><button class="btn2 full" id="bs">Sair</button>';
+  $("#main").innerHTML=h;$("#bs").onclick=sair;$("#bcomo").onclick=function(){ir({info:"como"});};
+}
+
+/* ---------- exemplo (sem banco) ---------- */
+function exemplo(){
+  function d(n){return new Date(Date.now()-n*864e5).toISOString().slice(0,10);}
+  var EX=["Agachamento com halter","Remada baixa","Elevação pélvica","Supino com halteres ou na máquina","Prancha","Levantamento terra romeno com halteres","Puxada frontal","Passada","Desenvolvimento com halteres","Dead bug","Leg press","Remada com um braço","Abdução","Flexão de braço adaptada","Carregar halteres andando"];
+  var ex=EX.map(function(n){return {id:uid(),nome:n,video_url:null,dica:null};});
+  function I(n,obs,reps){return {exercicio_id:ex[EX.indexOf(n)].id,series:"2",reps:reps==null?"12 a 15":reps,obs:obs||""};}
+  var desc="Fase Base (semanas 1 a 4): 2 séries de 12 a 15, leve, sobrando 3 ou 4 repetições. Foco em técnica.";
+  var tr=[{nome:"Treino A",ordem:1,itens:[I(EX[0],"Começando do zero: sentar e levantar do banco."),I(EX[1]),I(EX[2]),I(EX[3]),I(EX[4],"O tempo, a Sil combina contigo.","")]},
+    {nome:"Treino B",ordem:2,itens:[I(EX[5]),I(EX[6]),I(EX[7],"Começando do zero: leg press no lugar."),I(EX[8]),I(EX[9])]},
+    {nome:"Treino C",ordem:3,itens:[I(EX[10]),I(EX[11]),I(EX[12]),I(EX[13],"Começando do zero: flexão na parede."),I(EX[14],"A distância, a Sil combina contigo.","")]}]
+    .map(function(x){return Object.assign({id:uid(),grupo:"Academia",descricao:desc,publicado:true},x);});
+  var fe=[];[[tr[0],6,8],[tr[1],4,null],[tr[2],2,50]].forEach(function(p){p[0].itens.forEach(function(i,k){fe.push({id:uid(),criado_em:d(p[1])+"T10:00:00",treino_id:p[0].id,exercicio_id:i.exercicio_id,data:d(p[1]),carga_kg:k===0?p[2]:null,reps:null});});});
+  return {ficha:{id:uid(),nome:"Ana (exemplo)",objetivo:"Subir a escada do prédio sem parar no meio",foco:"Emagrecer sem perder músculo",regiao:"Glúteos e pernas",nivel:"Tenho 40 ou mais",plano:"2x por semana",dias:["Segunda","Quarta"],horarios:["07:00"],inicio_em:d(70),treino_atual:"Na passada, usa o banco até a semana 4.",turma:"Turma 1",turma_dias:["Segunda","Quarta"],turma_horario:"07:00",ficha_em:d(80)+"T10:00:00"},
+    avaliacoes:[["Entrada",70,"Força da mão",21,"kg",true],["Entrada",70,"Sentar e levantar (30 s)",11,"rep",true],["Entrada",70,"Cintura",96,"cm",false],["Semana 9",7,"Força da mão",24.5,"kg",true],["Semana 9",7,"Sentar e levantar (30 s)",15,"rep",true],["Semana 9",7,"Cintura",92,"cm",false]].map(function(a){return {momento:a[0],data:d(a[1]),teste:a[2],valor:a[3],unidade:a[4],subir_e_bom:a[5]};}),
+    registros:[[40,63],[45,42],[50,21],[55,5]].map(function(x){return {tipo:"carga",exercicio:"Leg press",carga_kg:x[0],reps:10,data:d(x[1])};})
+      .concat([{tipo:"nota",data:d(5),texto:"Hoje tu subiu 5 kg no leg press sem perder a postura. Semana que vem a gente testa a puxada."},{tipo:"nota",data:d(20),texto:"Tu chegou cansada e mesmo assim veio. Fez a versão leve e saiu melhor do que entrou. É isso."}]),
+    treinos:tr,exercicios:ex,feitos:fe};
+}
+
+start();
+</script>
+</body>
+</html>
