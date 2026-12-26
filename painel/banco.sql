@@ -107,6 +107,9 @@ alter table public.alunas add column if not exists idade int check (idade betwee
 alter table public.alunas    add column if not exists email text;
 alter table public.alunas    add column if not exists app_liberado boolean not null default false;
 alter table public.alunas    add column if not exists treino_atual text;
+-- Retomar contato: por que pausou, não fechou ou quer mais pra frente, e o mês de chamar de novo
+alter table public.alunas    add column if not exists lembrar_em  date;
+alter table public.alunas    add column if not exists lembrar_obs text check (char_length(lembrar_obs) <= 500);
 alter table public.registros add column if not exists visivel_aluna boolean not null default false;
 
 -- Equipe: só quem está aqui usa o painel. Ninguém lê esta lista pelo site.
@@ -288,6 +291,7 @@ create policy ficha_publica on public.alunas for insert to anon
               and objetivo is null and observacoes is null and liberacao_medica = false
               and inicio_em is null
               and email is null and app_liberado = false and treino_atual is null
+              and lembrar_em is null and lembrar_obs is null
               and char_length(coalesce(codigo,'') || coalesce(foco,'') || coalesce(regiao,'')
                   || coalesce(caneta,'') || coalesce(nivel,'') || coalesce(plano,'')
                   || coalesce(inicio,'')) <= 600
