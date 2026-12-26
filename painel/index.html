@@ -6,6 +6,13 @@
 <title>Painel da Sil · Método SIL</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0d0d0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Painel Sil">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#0d0d0d;--bg2:#141312;--bg3:#1b1a18;--tx:#f4f1ec;--mu:#a9a39a;--g:#c9a86a;--g2:#e3c891;--ln:rgba(201,168,106,.28);--l2:rgba(255,255,255,.08);--ok:#8fbf8a;--al:#e0a072}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -21,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .login{max-width:380px;margin:12vh auto 0;padding:0 20px}
 .login h1{margin-bottom:6px}.login p{margin-bottom:22px}
 /* topo */
-.top{position:sticky;top:0;z-index:20;background:rgba(13,13,13,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,168,106,.14)}
+.top{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top);background:rgba(13,13,13,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,168,106,.14)}
 .top .in{max-width:1080px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 18px;flex-wrap:wrap}
 .logo{font-family:Georgia,serif;font-size:20px}.logo b{color:var(--g);font-weight:400}
 .tabs{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
