@@ -432,10 +432,10 @@ function vInfo(q){
       '<div class="chips"><div class="chip"><b>'+esc(f.sr)+'</b><span>em cada exercício</span></div></div>'+
       '<div class="card"><p>'+esc(f.tx)+'</p><p class="mu sm" style="margin-top:8px">Quando a Sil muda o teu treino de fase, ele aparece atualizado nas fileiras do início.</p></div>';
     $("#main").innerHTML=h;return;}
-  if(q==="metodo")h='<h1>O Método <span class="k">SIL</span></h1><p class="mu" style="margin:6px 0 18px">Três partes em toda aula.</p>'+
-    [["S","Sentir","Os primeiros minutos são para nivelar o estado: respiração, atenção no corpo, e a correria do dia fica do lado de fora."],
-     ["I","Identidade","No fim da aula, uns minutos de conversa com a Sil: o espelho, o olhar dos outros, a fome, virar mulher que treina."],
-     ["L","Levantar","Força no corpo inteiro, com a carga anotada e subindo aos poucos."]].map(function(x){return '<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="font-family:Georgia,serif;font-size:40px;line-height:1;color:var(--g2);width:38px">'+x[0]+'</div><div><h3 style="margin-bottom:4px">'+x[1]+'</h3><p class="mu">'+x[2]+'</p></div></div></div>';}).join("")+
+  if(q==="metodo")h='<h1>O Método <span class="k">SIL</span></h1><p class="mu" style="margin:6px 0 18px">Três partes em toda aula. Corpo e cabeça no mesmo treino.</p>'+
+    [["S","Sentir","Antes do peso, tu presta atenção no teu corpo. Respira, sente onde está tenso, percebe se o dia te deixou acelerada ou sem energia. Em poucos minutos tu chega no ponto certo para treinar, e a correria fica do lado de fora."],
+     ["I","Identidade","Tem uma mulher por trás desse corpo. Ela tem história, vontade e opinião, e não é só a mãe, a esposa ou a que trabalha. Não adianta o corpo mudar se a cabeça continua te tratando como quem desiste. No fim de cada aula, o assunto é ela: quem tu está virando e o que tu já não aceita mais."],
+     ["L","Levantar","Peso no chão e cabeça erguida. Força no corpo inteiro, com a tua carga anotada e subindo semana a semana. Tu levanta o peso, e um dia percebe que levantou junto."]].map(function(x){return '<div class="card"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="font-family:Georgia,serif;font-size:40px;line-height:1;color:var(--g2);width:38px">'+x[0]+'</div><div><h3 style="margin-bottom:4px">'+x[1]+'</h3><p class="mu">'+x[2]+'</p></div></div></div>';}).join("")+
     '<div class="card hero2"><h3>Dia ruim?</h3><p>Ninguém falta por estar mal, só ajusta.</p><div class="dl" style="margin-top:10px"><dt>Pronta</dt><dd>treino completo</dd><dt>Cansada</dt><dd>uma série a menos e carga mais leve</dd><dt>Com dor ou sem energia</dt><dd>mobilidade e técnica</dd></div></div>';
   else h='<h1>Como usar o app</h1><p class="mu" style="margin:6px 0 18px">Leva menos de um minuto.</p>'+
     [["1","Escolhe o treino","Na tela de início, o treino do dia já aparece em cima. Os outros ficam nas fileiras."],

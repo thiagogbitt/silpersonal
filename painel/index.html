@@ -98,6 +98,9 @@ th{color:var(--mu);font-weight:500;font-size:12.5px}
 .risco{border:1px solid rgba(240,120,120,.5);background:rgba(240,120,120,.08);color:#f3c0c0;border-radius:12px;padding:11px 14px;font-size:14.5px;margin-bottom:8px}
 .sugt{border:1px solid var(--l2);border-radius:14px;padding:12px;margin-top:12px;background:var(--bg3)}
 .sugt .it .ie{width:100%}
+.trc{border-left:5px solid rgb(var(--c))!important;background:linear-gradient(90deg,rgba(var(--c),.13),transparent 55%),var(--bg2)}
+.lt{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:rgb(var(--c));color:#15120e;font-family:Georgia,serif;font-size:17px;font-weight:700;flex:0 0 30px}
+.lt.s{width:22px;height:22px;flex-basis:22px;font-size:13px;border-radius:6px;vertical-align:middle;margin-right:6px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--g2);color:#16130d;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;display:none}
 .empty{color:var(--mu);text-align:center;padding:26px 10px}
 svg.spark{display:block}
@@ -395,10 +398,15 @@ function vTreinos(){
   $("#nex").onclick=function(){formEx(null);};
   $("#ntr").onclick=function(){salvar(async function(){var x=await DB.insert("treinos",{nome:"Treino novo",grupo:"Academia",ordem:D.treinos.length+1,publicado:false,itens:[]});abrirTreino(x.id);});};
 }
+/* as mesmas cores do app: A laranja, B verde, C azul */
+var CORES={A:"221,128,92",B:"120,178,132",C:"108,156,220",D:"178,140,214",E:"226,180,90",F:"104,190,190"},OUTRAS=["178,140,214","226,180,90","104,190,190","226,140,160"];
+function letraT(n){var p=String(n||"").trim().split(/\s+/),u=p[p.length-1]||"";return u.length<=2?u.toUpperCase():u.charAt(0).toUpperCase();}
+function corDe(x){var l=letraT(x&&x.nome);if(CORES[l])return CORES[l];var s=0,n=String(x&&x.nome||"");for(var i=0;i<n.length;i++)s+=n.charCodeAt(i);return OUTRAS[s%OUTRAS.length];}
+function selo(x,peq){return '<span class="lt'+(peq?" s":"")+'" style="--c:'+corDe(x)+'">'+esc(letraT(x&&x.nome))+'</span>';}
 function cartaoTreino(x){
   var it=arr(x.itens),cv=it.filter(function(i){var e=exDe(i.exercicio_id);return e&&e.video_url;}).length;
   var sem=D.feitos.filter(function(f){return f.treino_id===x.id&&(Date.now()-new Date(f.data+"T12:00:00"))<7*864e5;}),q={};sem.forEach(function(f){q[f.aluna_id]=1;});
-  return '<div class="card click" data-tr="'+x.id+'"><div class="row"><span class="who">'+esc(x.nome)+'</span><span class="sp"></span><span class="pill'+(x.publicado?' aluna">publicado':'">rascunho')+'</span></div>'+
+  return '<div class="card click trc" style="--c:'+corDe(x)+'" data-tr="'+x.id+'"><div class="row">'+selo(x)+'<span class="who">'+esc(x.nome)+'</span><span class="sp"></span><span class="pill'+(x.publicado?' aluna">publicado':'">rascunho')+'</span></div>'+
   '<div class="code">'+it.length+' exercício'+(it.length===1?"":"s")+' · '+cv+' com vídeo</div>'+
   '<div class="tags"><span class="tag">'+(Object.keys(q).length===1?"1 aluna fez":Object.keys(q).length+" alunas fizeram")+' nos últimos 7 dias</span></div></div>';
 }
@@ -427,7 +435,7 @@ function linhaItem(i){i=i||{};
   '<input type="text" class="io" maxlength="200" placeholder="Observação (versão por perfil, descanso, tempo)" value="'+esc(i.obs)+'"></div>';}
 function vTreinoEd(){
   var x=treinoDe(tAberto);if(!x){fechar();return;}
-  var h='<div class="ph"><button class="x" id="px" aria-label="Fechar">×</button><div style="flex:1;min-width:0"><div class="who">'+esc(x.nome)+'</div><div class="code">'+(x.publicado?"publicado: as alunas veem":"rascunho: só tu vê")+'</div></div></div><div class="pb">';
+  var h='<div class="ph"><button class="x" id="px" aria-label="Fechar">×</button>'+selo(x)+'<div style="flex:1;min-width:0"><div class="who">'+esc(x.nome)+'</div><div class="code">'+(x.publicado?"publicado: as alunas veem":"rascunho: só tu vê")+'</div></div></div><div class="pb">';
   h+='<form id="trf"><div class="fr"><label class="f"><span>Nome</span><input type="text" id="trn" maxlength="60" required value="'+esc(x.nome)+'"></label>'+
   '<label class="f"><span>Fileira no app</span><input type="text" id="trg" list="grs" maxlength="40" required value="'+esc(x.grupo||"Academia")+'"></label>'+
   '<label class="f"><span>Ordem na fileira</span><input type="number" id="tro" min="0" max="99" value="'+(x.ordem||0)+'"></label></div>'+
@@ -545,11 +553,11 @@ function cartaoAnamnese(a){
     s.alertas.map(function(x){return '<div class="risco" style="margin-top:10px">'+esc(x)+'</div>';}).join("")+
     '<dl class="dl" style="margin-top:10px">'+PERG.filter(function(q){return r[q[0]]!=null;}).map(function(q){return "<dt>"+q[1]+"</dt><dd>"+esc(lista(r[q[0]]).join(", "))+"</dd>";}).join("")+'</dl></div>';
   h+='<div class="card sec" id="sugc"><h3>Treino sugerido</h3>';
-  if(env.length)h+='<div class="okbox" style="margin-bottom:12px">Enviado em '+dt(env[0].enviado_em)+': '+env.map(function(t){return '<button class="lnk" data-tr="'+t.id+'" style="color:inherit">'+esc(t.nome)+'</button>';}).join(", ")+'. Ela já vê no app, em "Feito para ti". Toca no nome para editar.</div>';
+  if(env.length)h+='<div class="okbox" style="margin-bottom:12px">Enviado em '+dt(env[0].enviado_em)+': '+env.map(function(t){return '<button class="lnk" data-tr="'+t.id+'" style="color:inherit">'+selo(t,1)+esc(t.nome)+'</button>';}).join(", ")+'. Ela já vê no app, em "Feito para ti". Toca no nome para editar.</div>';
   h+='<p class="mu sm" style="margin-bottom:8px">Por que esta sugestão:</p>'+s.motivos.map(function(m){return '<div class="mot"><span class="pill '+(m.ap?"aluna":"prop")+'">'+(m.ap?"regra da Sil":"proposta")+'</span><span>'+esc(m.t)+'</span></div>';}).join("")+
     '<p class="mu sm" style="margin-top:10px">"Regra da Sil" vem do que tu aprovou. "Proposta" é sugestão minha para tu revisar.</p>';
   h+='<datalist id="exlib">'+D.exercicios.map(function(e){return '<option value="'+esc(e.nome)+'">';}).join("")+'</datalist><div id="sugts">'+
-    s.treinos.map(function(t,k){return '<div class="sugt" data-k="'+k+'"><label class="f"><span>Nome do treino</span><input type="text" class="sn" maxlength="60" value="'+esc(t.nome)+'"></label><div class="its">'+t.itens.map(linhaSug).join("")+'</div><button type="button" class="lnk sm2" data-add="'+k+'">+ Exercício</button></div>';}).join("")+'</div>';
+    s.treinos.map(function(t,k){return '<div class="sugt trc" style="--c:'+corDe(t)+'" data-k="'+k+'"><label class="f"><span>'+selo(t,1)+'Nome do treino</span><input type="text" class="sn" maxlength="60" value="'+esc(t.nome)+'"></label><div class="its">'+t.itens.map(linhaSug).join("")+'</div><button type="button" class="lnk sm2" data-add="'+k+'">+ Exercício</button></div>';}).join("")+'</div>';
   if(r.modo==="Online"){var semv={};s.treinos.forEach(function(t){t.itens.forEach(function(i){var e=D.exercicios.find(function(x){return x.nome.toLowerCase()===String(i.nome).toLowerCase();});if(!e||!e.video_url)semv[i.nome]=1;});});
     var sv=Object.keys(semv);if(sv.length)h+='<div class="alert" style="margin-top:12px">Ela é online e '+sv.length+' exercício'+(sv.length>1?"s ainda estão":" ainda está")+' sem vídeo: '+esc(sv.join(", "))+'.</div>';}
   h+='<div class="err" id="sugerr"></div><div class="row" style="margin-top:6px"><button class="btn" id="sugenv">'+(env.length?"Enviar de novo para ":"Enviar para ")+esc((a.nome||"ela").split(" ")[0])+'</button><button class="lnk" id="sugref">Refazer a sugestão</button></div></div>';
@@ -661,7 +669,7 @@ function vPessoa(){
   so.sort(function(x,y){return x<y?1:-1;});
   h+='<div class="card sec"><h3>Treinos no app</h3>'+(so.length?so.slice(0,12).map(function(k){var l=ses[k],tr=treinoDe(l[0].treino_id),tot=tr?arr(tr.itens).length:0;
     var cg=l.filter(function(f){return f.carga_kg!=null;}).map(function(f){var e=exDe(f.exercicio_id);return esc(e?e.nome:"?")+" "+fmt(f.carga_kg)+" kg"+(f.reps?" × "+f.reps:"");});
-    return '<div class="row" style="padding:8px 0;border-bottom:1px solid var(--l2);align-items:flex-start"><div style="flex:1;min-width:0"><div>'+esc(tr?tr.nome:"Treino")+' <span class="mu sm">· '+l.length+(tot?" de "+tot:"")+' exercícios</span></div>'+(cg.length?'<div class="code">'+cg.join(" · ")+'</div>':'')+'</div><span class="mu sm">'+dt(l[0].data)+'</span></div>';}).join("")
+    return '<div class="row" style="padding:8px 0;border-bottom:1px solid var(--l2);align-items:flex-start"><div style="flex:1;min-width:0"><div>'+(tr?selo(tr,1):"")+esc(tr?tr.nome:"Treino")+' <span class="mu sm">· '+l.length+(tot?" de "+tot:"")+' exercícios</span></div>'+(cg.length?'<div class="code">'+cg.join(" · ")+'</div>':'')+'</div><span class="mu sm">'+dt(l[0].data)+'</span></div>';}).join("")
     :'<p class="mu sm">Ela ainda não marcou treino no app.</p>')+'</div>';
 
   // anotações
