@@ -124,11 +124,12 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function brl(v){return "R$ "+Number(v).toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,".");}
 
 /* o link que a Sil manda pelo painel: código da ficha, plano, turma e início (nada pessoal) */
-var F={};try{var Q=new URLSearchParams(location.search);F={codigo:(Q.get("c")||"").slice(0,12),plano:Q.get("p")||"",turma:(Q.get("t")||"").slice(0,120),inicio:Q.get("i")||""};}catch(e){}
+var F={};try{var Q=new URLSearchParams(location.search);F={codigo:(Q.get("c")||"").slice(0,12),plano:Q.get("p")||"",turma:(Q.get("t")||"").slice(0,120),inicio:Q.get("i")||"",data:/^\d{4}-\d{2}-\d{2}$/.test(Q.get("d")||"")?Q.get("d"):""};}catch(e){}
 if(F.turma){$("#tlinha").classList.remove("hide");$("#tturma").textContent=F.turma;}
 $("#plano").innerHTML=PLANOS.map(function(p){return '<option value="'+p.k+'">'+p.nome+' · '+brl(p.aula)+' a aula</option>';}).join("");
 if(F.plano){var m=String(F.plano).match(/^([123])x/);if(m)$("#plano").value=m[1]+"x";}
-if(F.inicio)$("#inicio").value=F.inicio;
+if(F.data){var DD=F.data.split("-");$("#inicio").innerHTML="<option>"+DD[2]+"/"+DD[1]+"/"+DD[0]+"</option>";$("#inicio").disabled=true;$("#inicio").previousElementSibling.textContent="Primeira aula";}
+else if(F.inicio)$("#inicio").value=F.inicio;
 var forma="pix";
 document.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){forma=b.dataset.f;document.querySelectorAll("[data-f]").forEach(function(x){x.classList.toggle("on",x===b);});texto();};});
 
@@ -137,16 +138,16 @@ function plano(){var k=$("#plano").value;return PLANOS.find(function(p){return p
 var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 var DIAS=[["domingo"],["segunda"],["terça","terca"],["quarta"],["quinta"],["sexta"],["sábado","sabado"]];
 function diasDaTurma(){var s=String(F.turma||"").toLowerCase(),r=[];DIAS.forEach(function(d,i){if(d.some(function(n){return s.indexOf(n)>-1;}))r.push(i);});return r;}
-function primeiroMes(){var s=norm($("#inicio").value),i=MESES.findIndex(function(m){return s.indexOf(norm(m))>-1;});if(i<0)return null;
+function primeiroMes(){if(F.data){var q=F.data.split("-").map(Number);return {m:q[1]-1,y:q[0],from:q[2]};}var s=norm($("#inicio").value),i=MESES.findIndex(function(m){return s.indexOf(norm(m))>-1;});if(i<0)return null;
   var h=new Date(),y=h.getFullYear();if(i<h.getMonth())y++;return {m:i,y:y};}
-function quantasNoMes(dow,m,y){var c=0,d=new Date(y,m,1);while(d.getMonth()===m){if(d.getDay()===dow)c++;d.setDate(d.getDate()+1);}return c;}
+function quantasNoMes(dow,m,y,from){var c=0,d=new Date(y,m,from||1);while(d.getMonth()===m){if(d.getDay()===dow)c++;d.setDate(d.getDate()+1);}return c;}
 function mensal(){var p=plano(),pm=primeiroMes(),ds=diasDaTurma();
   if(!pm||!ds.length)return {p:p,aulas:null,valor:null};
-  var aulas=ds.length===p.n?ds.reduce(function(s,d){return s+quantasNoMes(d,pm.m,pm.y);},0):p.n*quantasNoMes(ds[0],pm.m,pm.y);
-  return {p:p,aulas:aulas,valor:aulas*p.aula,mes:MESES[pm.m],ano:pm.y};}
+  var aulas=ds.length===p.n?ds.reduce(function(s,d){return s+quantasNoMes(d,pm.m,pm.y,pm.from);},0):p.n*quantasNoMes(ds[0],pm.m,pm.y,pm.from);
+  return {p:p,aulas:aulas,valor:aulas*p.aula,mes:MESES[pm.m],ano:pm.y,from:pm.from};}
 function texto(){
   var p=plano(),n=$("#nome").value.trim()||"[nome da aluna]",x=mensal();
-  var exemplo=x.valor!=null?" Em "+x.mes+" de "+x.ano+", são "+x.aulas+" aulas: <b>"+brl(x.valor)+"</b>.":" Um mês com 4 semanas dá "+(4*p.n)+" aulas: "+brl(4*p.n*p.aula)+".";
+  var exemplo=x.valor!=null?" Em "+x.mes+" de "+x.ano+(x.from>1?", a partir do dia "+x.from:"")+", são "+x.aulas+" aulas: <b>"+brl(x.valor)+"</b>.":" Um mês com 4 semanas dá "+(4*p.n)+" aulas: "+brl(4*p.n*p.aula)+".";
   var h=[
    ["1. Quem combina","De um lado, <b>"+esc(C.contratada)+"</b>, a Sil. Do outro, <b>"+esc(n)+"</b>, a aluna, com os dados preenchidos acima."],
    ["2. O que a Sil oferece","Aulas presenciais de treino de força em grupo, pelo Método SIL, de 60 minutos cada, no plano <b>"+esc(p.nome)+"</b>, "+(F.turma?"na turma <b>"+esc(F.turma)+"</b>":"nos dias e horários da turma combinada com a Sil")+". A academia onde as aulas acontecem é combinada entre a Sil e a aluna antes da primeira aula. Ao aceitar, a aluna confirma também esse horário."],

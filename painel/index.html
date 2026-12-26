@@ -614,17 +614,24 @@ function planoK(s){var m=String(s||"").match(/^([123])x/);return m?m[1]+"x":"";}
 function turmaTxt(t){if(!t)return "";return t.nome+(arr(t.dias).length?" · "+arr(t.dias).join(" e "):"")+(t.horario?" · "+t.horario:"");}
 function linkContrato(a){var t=turma(a.turma_id),q=[];
   if(a.codigo)q.push("c="+encodeURIComponent(a.codigo));if(planoK(a.plano))q.push("p="+planoK(a.plano));
-  if(t)q.push("t="+encodeURIComponent(turmaTxt(t)));if(a.inicio)q.push("i="+encodeURIComponent(a.inicio));
+  if(t)q.push("t="+encodeURIComponent(turmaTxt(t)));if(a.inicio_em)q.push("d="+a.inicio_em);else if(a.inicio)q.push("i="+encodeURIComponent(a.inicio));
   return new URL("../contrato/",location.href).href+(q.length?"?"+q.join("&"):"");}
 function msgContrato(a){var t=turma(a.turma_id),pn=String(a.nome||"").split(" ")[0];
-  return "Oi"+(pn?", "+pn:"")+"! Aqui é a Sil. Tua vaga no Método SIL ficou assim:\n"+(t?turmaTxt(t)+"\n":"")+(a.plano?"Plano: "+String(a.plano).replace(/\s*\(.*\)/,"")+"\n":"")+
+  return "Oi"+(pn?", "+pn:"")+"! Aqui é a Sil. Tua vaga no Método SIL ficou assim:\n"+(t?turmaTxt(t)+"\n":"")+(a.inicio_em?"Começa em "+dt(a.inicio_em)+"\n":"")+(a.plano?"Plano: "+String(a.plano).replace(/\s*\(.*\)/,"")+"\n":"")+
     "\nSe estiver bom pra ti, é só abrir o link, conferir o contrato e aceitar. Ali mesmo tu vê o Pix. Se o horário não fechar, me responde aqui que a gente ajusta.\n\n"+linkContrato(a);}
 function cartaoContrato(a){
   var cs=contratosDe(a),c=cs[0],t=turma(a.turma_id),h='<div class="card sec"><h3>Contrato e pagamento</h3>';
   if(!c){
-    h+='<p class="mu sm" style="margin-bottom:12px">'+(t?'Turma escolhida: <b>'+esc(turmaTxt(t))+'</b>. ':'Escolhe a turma dela em Dados antes de enviar. ')+'O botão abre o WhatsApp com o horário e o link do contrato prontos. Ao aceitar o contrato, ela aprova o horário e já vê o Pix.</p>';
-    h+=(a.whatsapp&&t?'<a class="btn" id="ctenv" href="'+wa(a.whatsapp)+'?text='+encodeURIComponent(msgContrato(a))+'" target="_blank" rel="noopener">Enviar horário e contrato</a>':'<button class="btn" disabled>Enviar horário e contrato</button>');
-    h+='<p class="mu sm" style="margin-top:8px">'+(a.whatsapp?'':'Falta o WhatsApp dela. ')+(t?'':'Falta a turma. ')+'</p>';
+    var ts=D.turmas.filter(function(x){return x.ativa!==false||x.id===a.turma_id;}),pede=arr(a.dias).join(", ")+(arr(a.horarios).length?" · "+arr(a.horarios).join(", "):"");
+    h+='<p class="mu sm" style="margin-bottom:12px">1. Escolhe a turma e o dia de começar. 2. Salva. 3. Toca em Enviar: abre o WhatsApp com o horário e o link do contrato. Ao aceitar o contrato, ela aprova o horário e já vê o Pix.'+(pede?'<br>Ela pediu na ficha: <b>'+esc(pede)+'</b>.':'')+'</p>';
+    h+='<form id="ctf"><div class="fr"><label class="f"><span>Turma</span><select id="ctt">'+(ts.length?'':'<option value="">Nenhuma turma ainda</option>')+ts.map(function(x){var n=ativas().filter(function(y){return y.turma_id===x.id;}).length;return '<option value="'+x.id+'"'+(a.turma_id===x.id?" selected":"")+'>'+esc(turmaTxt(x))+' ('+n+'/'+x.vagas+')</option>';}).join("")+'<option value="nova"'+(ts.length?"":" selected")+'>+ Criar turma nova</option></select></label>'+
+      '<label class="f"><span>Primeira aula</span><input type="date" id="ctd" value="'+esc(a.inicio_em||"")+'" required></label></div>'+
+      '<div id="ctnova"'+(ts.length?' style="display:none"':'')+'><div class="fr"><label class="f"><span>Horário da turma nova</span><select id="cth">'+HORAS.map(function(x){return "<option"+(arr(a.horarios)[0]===x?" selected":"")+">"+x+"</option>";}).join("")+'</select></label><label class="f"><span>Vagas</span><input type="number" id="ctv" min="1" max="40" value="10"></label></div>'+
+      '<label class="f"><span>Dias da turma nova</span><div class="chk">'+DIAS.map(function(x){return '<label><input type="checkbox" class="ctdia" value="'+x+'"'+(arr(a.dias).indexOf(x)>-1?" checked":"")+'> '+x+'</label>';}).join("")+'</div></label></div>'+
+      '<div class="err" id="cterr"></div><button class="btn2">Salvar turma e início</button></form>';
+    var pronto=a.whatsapp&&t&&a.inicio_em;
+    h+='<div style="margin-top:12px">'+(pronto?'<a class="btn" id="ctenv" href="'+wa(a.whatsapp)+'?text='+encodeURIComponent(msgContrato(a))+'" target="_blank" rel="noopener">Enviar horário e contrato</a>':'<button class="btn" disabled>Enviar horário e contrato</button>')+'</div>';
+    h+='<p class="mu sm" style="margin-top:8px">'+(a.whatsapp?'':'Falta o WhatsApp dela (em Dados). ')+(t?'':'Falta salvar a turma. ')+(a.inicio_em?'':'Falta salvar o dia da primeira aula.')+'</p>';
   } else {
     var cpf=String(c.cpf||"");
     h+='<dl class="dl">'+[["Aceito em",new Date(c.criado_em).toLocaleString("pt-BR")],["Assinatura",c.assinatura],["CPF","***."+cpf.slice(3,6)+"."+cpf.slice(6,9)+"-**"],["Endereço",c.endereco],["Plano",c.plano],["1ª mensalidade",c.valor_mensal!=null?brl(c.valor_mensal):"a confirmar"],["Começa",c.inicio],["Pagamento",c.forma==="pix"?"Pix":"Dinheiro"],["Imagem",c.imagem?"Autorizou fotos e vídeos":"Não autorizou"],["Versão",c.versao]].map(function(r){return "<dt>"+r[0]+"</dt><dd>"+esc(r[1]||"-")+"</dd>";}).join("")+'</dl>';
@@ -635,6 +642,16 @@ function cartaoContrato(a){
   return h+'</div>';
 }
 function ligarContrato(a){
+  var cf=$("#ctf");
+  if(cf){var sel=$("#ctt");sel.onchange=function(){$("#ctnova").style.display=sel.value==="nova"?"":"none";};
+    cf.onsubmit=function(e){e.preventDefault();var d=$("#ctd").value,tid=sel.value;
+      if(!d){$("#cterr").textContent="Escolhe o dia da primeira aula.";return;}
+      var dias=[].slice.call(document.querySelectorAll(".ctdia:checked")).map(function(i){return i.value;});
+      if(tid==="nova"&&!dias.length){$("#cterr").textContent="Marca os dias da turma nova.";return;}
+      if(!tid){$("#cterr").textContent="Escolhe a turma.";return;}
+      salvar(async function(){if(tid==="nova"){var nt=await DB.insert("turmas",{nome:"Turma "+(D.turmas.length+1),horario:$("#cth").value,vagas:Number($("#ctv").value)||10,dias:dias});tid=nt.id;}
+        await DB.update("alunas",a.id,{turma_id:tid,inicio_em:d});},"Turma e início salvos. Agora é só enviar.").then(vPessoa);};}
+  var env=$("#ctenv");if(env)env.addEventListener("click",function(){if(a.status==="nova")salvar(function(){return DB.update("alunas",a.id,{status:"conversando"});});});
   var f=$("#pgf");if(!f)return;var c=contratosDe(a)[0];
   f.onsubmit=function(e){e.preventDefault();var d=$("#pgd").value||hoje(),o=$("#pgo").value.trim()||null;
     salvar(async function(){await DB.update("contratos",c.id,{pago_em:d,pago_obs:o});if(a.status!=="aluna")await DB.update("alunas",a.id,{status:"aluna"});},"Pagamento anotado. Ela virou aluna.");};
