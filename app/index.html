@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Método SIL">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--bg:#0d0d0d;--bg2:#141312;--bg3:#1b1a18;--tx:#f4f1ec;--mu:#a9a39a;--g:#c9a86a;--g2:#e3c891;--ln:rgba(201,168,106,.28);--l2:rgba(255,255,255,.08);--ok:#8fbf8a}
+:root{--bg:#121110;--bg2:#1c1a17;--bg3:#24211d;--tx:#f4f1ec;--mu:#a9a39a;--g:#c9a86a;--g2:#e3c891;--ln:rgba(201,168,106,.28);--l2:rgba(255,255,255,.08);--ok:#8fbf8a}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100svh;overflow-x:clip}
@@ -78,6 +78,23 @@ svg.spark{display:block;flex:0 0 auto}
 .pc.on{border-color:var(--g)}
 .pc .pb{position:absolute;left:12px;right:12px;bottom:7px;height:3px;border-radius:9px;background:rgba(255,255,255,.18);z-index:1;overflow:hidden}.pc .pb i{display:block;height:100%;background:var(--g2)}
 .pc.lk{opacity:.55}.pc.ag{border-color:var(--g)}
+/* cada treino com a sua cor */
+.pc.cor{border:1.5px solid rgba(var(--c),.75)}
+.pc.cor .fu{background:radial-gradient(120% 90% at 25% 0%,rgba(var(--c),.75),transparent 62%),linear-gradient(165deg,rgba(var(--c),.45),#161412 78%)}
+.pc.cor .fu.im{background-size:cover;background-position:center}
+.pc.cor .le{color:#fff;opacity:.95;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.pc .tg{position:absolute;top:10px;left:10px;z-index:2;background:rgb(var(--c));color:#15120e;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.06em;padding:2px 9px}
+.pc.cor .pb i{background:rgb(var(--c))}
+/* a trilha em cartões claros, para não confundir com os treinos */
+.pc.cl{background:#efe6d6;border-color:#d8c7a6;color:#1d1812}
+.pc.cl:after{background:linear-gradient(180deg,transparent 45%,rgba(239,230,214,.9))}
+.pc.cl .le{color:#a37b3a}.pc.cl .nm span{color:#5d5244}.pc.cl .pb{background:rgba(0,0,0,.12)}.pc.cl .pb i{background:#a37b3a}
+.pc.cl .ok{background:#1d1812;color:#efe6d6}.pc.cl.ag{border:2px solid #a37b3a}
+/* favoritos em rosa */
+.pc.fv{border:1.5px solid rgba(226,140,160,.7)}.pc.fv .fu.g{background:radial-gradient(120% 90% at 30% 0%,rgba(226,140,160,.6),transparent 62%),linear-gradient(165deg,#3a2329,#161412 78%)}
+.pc.fv .le{color:#f4b6c4}
+.fila h2:before{content:"";width:4px;height:18px;border-radius:9px;background:var(--fc,var(--g));align-self:center;flex:0 0 4px}
+.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 .fav{background:none;border:1px solid var(--l2);border-radius:999px;color:var(--tx);cursor:pointer;font-size:14px;padding:6px 12px;white-space:nowrap}.fav.on{border-color:var(--g);color:var(--g2)}
 .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
 .semana div{border-radius:12px;padding:8px 0;background:var(--bg3);font-size:12.5px;color:var(--mu)}
@@ -271,6 +288,8 @@ function favs(){try{return JSON.parse(localStorage.getItem(favKey())||"[]");}cat
 function ehFav(id){return favs().indexOf(id)>-1;}
 function trocaFav(id){var l=favs(),i=l.indexOf(id);if(i>-1)l.splice(i,1);else l.unshift(id);try{localStorage.setItem(favKey(),JSON.stringify(l.slice(0,60)));}catch(e){}return i<0;}
 function ondeEsta(exId){var gs=grupos();for(var g=0;g<gs.length;g++)for(var k=0;k<gs[g][1].length;k++){var tr=gs[g][1][k],it=itens(tr);for(var i=0;i<it.length;i++)if(it[i].exercicio_id===exId)return {t:tr.id,i:i};}return null;}
+var CORES={A:"221,128,92",B:"120,178,132",C:"108,156,220",D:"178,140,214",E:"226,180,90",F:"104,190,190"},OUTRAS=["178,140,214","226,180,90","104,190,190","226,140,160"];
+function corDe(t){var l=letra(t.nome);if(CORES[l])return CORES[l];var s=0,n=String(t.nome||"");for(var i=0;i<n.length;i++)s+=n.charCodeAt(i);return OUTRAS[s%OUTRAS.length];}
 function letra(n){var p=String(n||"").trim().split(/\s+/),u=p[p.length-1]||"";return u.length<=2?u.toUpperCase():u.charAt(0).toUpperCase();}
 function grupos(){var g={},o=[];M.treinos.slice().map(function(t){return t.aluna_id?Object.assign({},t,{grupo:"Feito para ti"}):t;}).sort(function(a,b){return (a.ordem||0)-(b.ordem||0);}).forEach(function(t){var k=t.grupo||"Academia";if(!g[k]){g[k]=[];o.push(k);}g[k].push(t);});
   o.sort(function(a,b){var ia=GRUPOS.indexOf(a),ib=GRUPOS.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});return o.map(function(k){return [k,g[k]];});}
@@ -356,8 +375,9 @@ function vAnamnese(){
 function cartaoTreino(t,k){
   var it=itens(t),c=it.length?it.map(function(i){return thumb(exDe(i.exercicio_id).video_url);}).find(Boolean):"";
   var hj=it.length&&it.every(function(i){return feitoHoje(t,i.exercicio_id);}),n=vezes(t);
-  return '<button class="pc'+(hj?" on":"")+'" data-t="'+t.id+'"><span class="fu'+(c?"":" g"+(k%3+1))+'"'+(c?' style="background-image:url('+c+');filter:brightness(.55) saturate(.8)"':"")+'></span>'+
-    (c?"":'<span class="le">'+esc(letra(t.nome))+'</span>')+(hj?'<span class="ok">feito hoje</span>':"")+
+  var cr=corDe(t);
+  return '<button class="pc cor'+(hj?" on":"")+'" style="--c:'+cr+'" data-t="'+t.id+'"><span class="fu'+(c?" im":"")+'"'+(c?' style="background-image:linear-gradient(165deg,rgba('+cr+',.55),rgba(0,0,0,.35) 70%),url('+c+')"':"")+'></span>'+
+    (c?'<span class="tg">'+esc(letra(t.nome))+'</span>':'<span class="le">'+esc(letra(t.nome))+'</span>')+(hj?'<span class="ok">feito hoje</span>':"")+
     '<span class="nm"><b>'+esc(t.nome)+'</b><span>'+it.length+' exercício'+(it.length===1?"":"s")+(n?" · feito "+n+"x":"")+'</span></span></button>';
 }
 function vInicio(){
@@ -378,14 +398,14 @@ function vInicio(){
   // fileiras
   var k=0;
   grupos().filter(function(g){return g[0]==="Feito para ti";}).forEach(function(g){
-    h+='<div class="fila"><h2>Feito para ti <span class="mu sm">pela Sil</span></h2><div class="trilho">'+g[1].map(function(t){return cartaoTreino(t,k++);}).join("")+'</div></div>';});
+    h+='<div class="fila" style="--fc:#e3c891"><h2>Feito para ti <span class="mu sm">pela Sil</span></h2><div class="trilho">'+g[1].map(function(t){return cartaoTreino(t,k++);}).join("")+'</div></div>';});
   var sem=semanaAtual(),fa=faseDe(sem);
-  h+='<div class="fila"><h2>Tua trilha <span class="mu sm">semana '+sem+' · '+esc(fa.n)+'</span></h2><div class="trilho">'+FASES.map(function(f,n){var pr=progFase(f,sem),ag=f===fa,lk=sem<f.de;
-    return '<button class="pc'+(ag?" ag":"")+(lk?" lk":"")+'" data-info="fase:'+f.k+'"><span class="fu g'+(n%3+1)+'"></span><span class="le">'+(n+1)+'</span>'+(ag?'<span class="ok">agora</span>':pr===1?'<span class="ok">feita</span>':"")+
+  h+='<div class="fila" style="--fc:#efe6d6"><h2>Tua trilha <span class="mu sm">semana '+sem+' · '+esc(fa.n)+'</span></h2><div class="trilho">'+FASES.map(function(f,n){var pr=progFase(f,sem),ag=f===fa,lk=sem<f.de;
+    return '<button class="pc cl'+(ag?" ag":"")+(lk?" lk":"")+'" data-info="fase:'+f.k+'"><span class="fu"></span><span class="le">'+(n+1)+'</span>'+(ag?'<span class="ok">agora</span>':pr===1?'<span class="ok">feita</span>':"")+
       '<span class="nm" style="bottom:18px"><b>'+esc(f.n)+'</b><span>'+esc(f.s)+'</span></span><span class="pb"><i style="width:'+Math.round(pr*100)+'%"></i></span></button>';}).join("")+'</div></div>';
   var fv=favs().map(function(id){return exDe(id);}).filter(function(e){return e&&ondeEsta(e.id);});
-  if(fv.length)h+='<div class="fila"><h2>Teus favoritos</h2><div class="trilho">'+fv.map(function(e,n){var th=thumb(e.video_url);
-    return '<button class="pc" data-fav="'+e.id+'"><span class="fu'+(th?"":" g"+(n%3+1))+'"'+(th?' style="background-image:url('+th+');filter:brightness(.55) saturate(.8)"':"")+'></span>'+(th?"":'<span class="le">♥</span>')+'<span class="nm"><b>'+esc(e.nome)+'</b><span>'+(e.video_url?"com vídeo":"vídeo em breve")+'</span></span></button>';}).join("")+'</div></div>';
+  if(fv.length)h+='<div class="fila" style="--fc:#e28ca0"><h2>Teus favoritos</h2><div class="trilho">'+fv.map(function(e,n){var th=thumb(e.video_url);
+    return '<button class="pc fv" data-fav="'+e.id+'"><span class="fu'+(th?"":" g")+'"'+(th?' style="background-image:url('+th+');filter:brightness(.55) saturate(.8)"':"")+'></span>'+(th?"":'<span class="le">♥</span>')+'<span class="nm"><b>'+esc(e.nome)+'</b><span>'+(e.video_url?"com vídeo":"vídeo em breve")+'</span></span></button>';}).join("")+'</div></div>';
   h+='<div class="fila"><h2>Comece aqui</h2><div class="trilho">'+
     '<button class="pc" data-info="metodo"><span class="fu g1"></span><span class="le">SIL</span><span class="nm"><b>O Método SIL</b><span>Sentir, Identidade, Levantar</span></span></button>'+
     '<button class="pc" data-info="como"><span class="fu g2"></span><span class="le">?</span><span class="nm"><b>Como usar o app</b><span>em 1 minuto</span></span></button>'+
@@ -429,13 +449,14 @@ function vInfo(q){
 function vTreino(){
   var t=trDe(V.t);if(!t){ir({aba:"inicio"});return;}
   var it=itens(t),fe=it.filter(function(i){return feitoHoje(t,i.exercicio_id);}).length,f=M.ficha;
-  var h='<div class="q code" style="color:var(--g);letter-spacing:.12em;text-transform:uppercase">'+esc(t.grupo||"Academia")+'</div><h1 style="margin:2px 0 8px">'+esc(t.nome)+'</h1>'+
+  var cr=corDe(t);
+  var h='<div style="height:5px;border-radius:9px;background:rgb('+cr+');margin-bottom:14px"></div><div class="q code" style="color:rgb('+cr+');letter-spacing:.12em;text-transform:uppercase">'+esc(t.grupo||"Academia")+'</div><h1 style="margin:2px 0 8px"><span class="lg" style="background:rgb('+cr+');width:14px;height:14px"></span>'+esc(t.nome)+'</h1>'+
     (t.descricao?'<p class="mu pre" style="margin-bottom:12px">'+esc(t.descricao)+'</p>':"")+
     (f.treino_atual?'<div class="card hero2"><div class="code" style="margin-bottom:4px">A SIL AJUSTOU PARA TI</div><div class="pre">'+esc(f.treino_atual)+'</div></div>':"")+
-    '<div class="barra"><i style="width:'+(it.length?fe/it.length*100:0)+'%"></i></div><div class="row sm mu" style="margin-bottom:14px"><span>Hoje: '+fe+' de '+it.length+'</span><span class="sp"></span><span>'+(vezes(t)?"feito "+vezes(t)+"x":"primeira vez")+'</span></div>'+
+    '<div class="barra"><i style="background:rgb('+cr+');width:'+(it.length?fe/it.length*100:0)+'%"></i></div><div class="row sm mu" style="margin-bottom:14px"><span>Hoje: '+fe+' de '+it.length+'</span><span class="sp"></span><span>'+(vezes(t)?"feito "+vezes(t)+"x":"primeira vez")+'</span></div>'+
     (it.length?'<button class="btn full" id="bini" style="margin-bottom:16px">'+(fe===it.length?"Ver de novo":fe?"Continuar":"Iniciar")+'</button>':"");
   h+='<div class="card lista" style="padding:4px 14px">'+(it.length?it.map(function(i,k){var e=exDe(i.exercicio_id),th=thumb(e.video_url),ok=feitoHoje(t,i.exercicio_id);
-    return '<button class="ex" data-i="'+k+'"><span class="th'+(e.video_url?" v":"")+'"'+(th?' style="background-image:url('+th+')"':"")+'>'+(th?"":(k+1))+'</span><span style="flex:1;min-width:0"><b style="font-weight:600">'+esc(e.nome)+'</b><span class="mu sm" style="display:block">'+serie(i)+(e.video_url?"":" · vídeo em breve")+'</span></span><span class="tick'+(ok?" on":"")+'">'+(ok?"✓":"")+'</span></button>';}).join(""):'<p class="mu" style="padding:12px 0">A Sil ainda vai colocar os exercícios.</p>')+'</div>';
+    return '<button class="ex" data-i="'+k+'"><span class="th'+(e.video_url?" v":"")+'" style="border:1.5px solid rgba('+cr+',.8);'+(th?'background-image:url('+th+')':'background:rgba('+cr+',.22)')+'">'+(th?"":(k+1))+'</span><span style="flex:1;min-width:0"><b style="font-weight:600">'+esc(e.nome)+'</b><span class="mu sm" style="display:block">'+serie(i)+(e.video_url?"":" · vídeo em breve")+'</span></span><span class="tick'+(ok?" on":"")+'">'+(ok?"✓":"")+'</span></button>';}).join(""):'<p class="mu" style="padding:12px 0">A Sil ainda vai colocar os exercícios.</p>')+'</div>';
   $("#main").innerHTML=h;
   if($("#bini"))$("#bini").onclick=function(){var p=it.findIndex(function(i){return !feitoHoje(t,i.exercicio_id);});ir({t:t.id,i:p<0?0:p});};
   document.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){ir({t:t.id,i:Number(b.dataset.i)});};});
@@ -446,7 +467,7 @@ function vExercicio(){
   var t=trDe(V.t),it=itens(t);if(!t||!it[V.i]){ir(t?{t:V.t}:{aba:"inicio"});return;}
   var i=it[V.i],e=exDe(i.exercicio_id),ok=feitoHoje(t,i.exercicio_id),ul=ultimaCarga(e.id),ult=V.i===it.length-1;
   var h='<div class="video">'+player(e.video_url)+'</div>'+
-    '<div class="code">'+esc(t.nome).toUpperCase()+' · EXERCÍCIO '+(V.i+1)+' DE '+it.length+'</div><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><h1 style="margin:4px 0 2px;flex:1">'+esc(e.nome)+'</h1><button class="fav'+(ehFav(e.id)?" on":"")+'" id="bfav" aria-label="Favoritar">'+(ehFav(e.id)?"♥ salvo":"♡ salvar")+'</button></div>'+
+    '<div class="code"><span class="lg" style="background:rgb('+corDe(t)+')"></span><b style="color:rgb('+corDe(t)+')">'+esc(t.nome).toUpperCase()+'</b> · EXERCÍCIO '+(V.i+1)+' DE '+it.length+'</div><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><h1 style="margin:4px 0 2px;flex:1">'+esc(e.nome)+'</h1><button class="fav'+(ehFav(e.id)?" on":"")+'" id="bfav" aria-label="Favoritar">'+(ehFav(e.id)?"♥ salvo":"♡ salvar")+'</button></div>'+
     '<div class="chips">'+(i.series?'<div class="chip"><b>'+esc(i.series)+'</b><span>séries</span></div>':"")+(i.reps?'<div class="chip"><b>'+esc(i.reps)+'</b><span>repetições</span></div>':"")+(ul?'<div class="chip"><b>'+fmt(ul.carga_kg)+' kg</b><span>da última vez</span></div>':"")+'</div>'+
     (i.obs?'<div class="card hero2" style="padding:12px 14px"><div class="pre">'+esc(i.obs)+'</div></div>':"")+
     (e.dica?'<div class="card"><div class="code" style="margin-bottom:4px">DICA DA SIL</div><div class="pre">'+esc(e.dica)+'</div></div>':"");
