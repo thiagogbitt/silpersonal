@@ -92,6 +92,12 @@ th{color:var(--mu);font-weight:500;font-size:12.5px}
 .exl{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--l2)}
 .thumb{width:72px;height:40px;border-radius:8px;object-fit:cover;background:var(--bg3);flex:0 0 72px}
 @media (max-width:560px){.it{grid-template-columns:1fr 1fr}.it .ie{grid-column:1/-1}.it .ac{grid-column:1/-1;justify-content:flex-end}}
+.mot{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--l2);font-size:14.5px}.mot:last-child{border-bottom:0}
+.mot .pill{flex:0 0 auto;margin-top:2px}
+.pill.prop{border-color:#7fa7d6;color:#b6cff0}
+.risco{border:1px solid rgba(240,120,120,.5);background:rgba(240,120,120,.08);color:#f3c0c0;border-radius:12px;padding:11px 14px;font-size:14.5px;margin-bottom:8px}
+.sugt{border:1px solid var(--l2);border-radius:14px;padding:12px;margin-top:12px;background:var(--bg3)}
+.sugt .it .ie{width:100%}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--g2);color:#16130d;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;display:none}
 .empty{color:var(--mu);text-align:center;padding:26px 10px}
 svg.spark{display:block}
@@ -125,7 +131,7 @@ var MOMENTOS = ["Entrada","Semana 9","Fim do ciclo"];
 var TESTES = ["Força da mão","Sentar e levantar (30 s)","Massa muscular (bioimpedância)","Leg press (10 rep)","Puxada (10 rep)","Flexão","Prancha","Peso","Cintura"];
 var UNIDADES = ["rep","kg","s","cm","%"];
 
-var D = {turmas:[],alunas:[],avaliacoes:[],registros:[],exercicios:[],treinos:[],feitos:[]};
+var D = {turmas:[],alunas:[],avaliacoes:[],registros:[],exercicios:[],treinos:[],feitos:[],anamneses:[]};
 var GRUPOS = ["Comece aqui","Academia","Em casa"];
 var tab = "inicio", filtro = "abertas", busca = "";
 
@@ -146,15 +152,15 @@ function ativas(){return D.alunas.filter(function(a){return a.status==="aluna";}
 function abertas(){return D.alunas.filter(function(a){return a.status==="nova"||a.status==="conversando";});}
 
 /* ---------- dados: Supabase ou modo demonstração ---------- */
-var LS = "silpainel_demo_v4";
-function demoLoad(){try{var x=JSON.parse(localStorage.getItem(LS));if(x&&x.alunas&&x.treinos)return x;}catch(e){}return seed();}
+var LS = "silpainel_demo_v5";
+function demoLoad(){try{var x=JSON.parse(localStorage.getItem(LS));if(x&&x.alunas&&x.treinos&&x.anamneses)return x;}catch(e){}return seed();}
 function demoSave(){localStorage.setItem(LS,JSON.stringify(D));}
 function uid(){return (crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));}
 
 var DB = {
   load: async function(){
     if(!REAL){D=demoLoad();return;}
-    var ts=["turmas","alunas","avaliacoes","registros","exercicios","treinos","feitos"];
+    var ts=["turmas","alunas","avaliacoes","registros","exercicios","treinos","feitos","anamneses"];
     var rs=await Promise.all(ts.map(function(t){return sb.from(t).select("*").order("criado_em",{ascending:false});}));
     rs.forEach(function(r,i){if(r.error)throw r.error;D[ts[i]]=r.data||[];});
   },
@@ -232,6 +238,8 @@ function vInicio(){
   if(semTurma.length)avisos.push(semTurma.length+" aluna"+(semTurma.length>1?"s ainda estão":" ainda está")+" sem turma.");
   if(al.length+ab.length>vagas&&ab.length)avisos.push("Tem "+(al.length+ab.length)+" pessoas entre alunas e interessadas para "+vagas+" vagas. Dá para abrir mais uma turma: veja abaixo os dias e horários mais pedidos.");
   var semPlacar=al.filter(function(a){return !D.avaliacoes.some(function(p){return p.aluna_id===a.id;});});
+  var espera=al.concat(ab).filter(function(a){var an=anamneseDe(a.id);return an&&!pessoais(a.id).some(function(t){return t.publicado&&t.enviado_em>=an.criado_em;});});
+  if(espera.length)avisos.push(espera.length+" anamnese"+(espera.length>1?"s esperando":" esperando")+" o teu treino: "+espera.map(function(a){return "<b>"+esc(nomeDe(a))+"</b>";}).join(", ")+".");
   if(semPlacar.length)avisos.push(semPlacar.length+" aluna"+(semPlacar.length>1?"s":"")+" sem avaliação de entrada.");
 
   var h='<div class="row"><h1>Oi, <span class="k">Sil</span>.</h1></div><p class="mu" style="margin:4px 0 18px">Como estão as fichas, as alunas e as turmas hoje.</p>'+
@@ -370,7 +378,7 @@ function ytId(u){var m=String(u||"").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/e
 function linkOk(u){return /^https:\/\//i.test(u)&&(ytId(u)||/vimeo\.com\/\d+/i.test(u)||/\.mp4(\?|$)/i.test(u));}
 function grupos(){var s=GRUPOS.slice();D.treinos.forEach(function(x){if(x.grupo&&s.indexOf(x.grupo)<0)s.push(x.grupo);});return s;}
 function vTreinos(){
-  var gs={},ordem=[];D.treinos.slice().sort(porOrdem).forEach(function(x){var g=x.grupo||"Academia";if(!gs[g]){gs[g]=[];ordem.push(g);}gs[g].push(x);});
+  var gs={},ordem=[];D.treinos.filter(function(x){return !x.aluna_id;}).sort(porOrdem).forEach(function(x){var g=x.grupo||"Academia";if(!gs[g]){gs[g]=[];ordem.push(g);}gs[g].push(x);});
   ordem.sort(function(a,b){var ia=GRUPOS.indexOf(a),ib=GRUPOS.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
   var h='<div class="row"><h1>Treinos</h1><span class="sp"></span><button class="btn2" id="ntr">+ Novo treino</button></div><p class="mu" style="margin:4px 0 6px">O que as alunas veem no app, em fileiras como numa plataforma de vídeo. Cada fileira é um grupo.</p><p class="mu sm" style="margin-bottom:16px">Só aparece para elas o treino marcado como publicado.</p>';
   h+=ordem.length?ordem.map(function(g){return '<h3 style="margin-top:22px">'+esc(g)+'</h3><div class="grid g2">'+gs[g].map(cartaoTreino).join("")+'</div>';}).join(""):'<div class="empty">Nenhum treino ainda.</div>';
@@ -443,6 +451,141 @@ function vTreinoEd(){
     salvar(function(){return DB.update("treinos",x.id,{nome:$("#trn").value.trim(),grupo:$("#trg").value.trim()||"Academia",ordem:Number($("#tro").value)||0,descricao:$("#trd").value.trim()||null,publicado:pub,itens:it});},pub?"Treino publicado":"Treino salvo").then(vTreinoEd);};
 }
 
+/* ---------- anamnese e sugestão de treino ----------
+   As regras marcadas "regra da Sil" vêm do que ela aprovou (treinos por perfil,
+   anamnese e ênfase por região). As marcadas "proposta" são do Arquiteto e
+   esperam a revisão dela. Nada chega à aluna sem a Sil tocar em Enviar. */
+var PERG = [["modo","Como vai treinar"],["local","Onde"],["idade","Idade"],["musculacao","Musculação"],["atividades","O que faz hoje"],["freq","Vezes por semana"],["dias","Dias com a Sil"],["enfase","Onde quer resultado"],["dor","Dor ou lesão"],["saude","Saúde"],["caneta","Caneta"],["objetivo","O que quer conseguir"]];
+var BASE = {
+  A:["Agachamento com halter","Remada baixa","Elevação pélvica","Supino com halteres ou na máquina","Prancha"],
+  B:["Levantamento terra romeno com halteres","Puxada frontal","Passada","Desenvolvimento com halteres","Dead bug"],
+  C:["Leg press","Remada com um braço","Abdução","Flexão de braço adaptada","Carregar halteres andando"]};
+var SEM_REP = {"Prancha":"O tempo, a Sil combina contigo.","Carregar halteres andando":"A distância, a Sil combina contigo.","Carregar mochila andando":"A distância, a Sil combina contigo."};
+var CASA_HALTER = {"Remada baixa":"Remada curvada com halteres","Puxada frontal":"Remada curvada com halteres","Leg press":"Agachamento com halter","Supino com halteres ou na máquina":"Supino com halteres no chão","Abdução":"Abdução deitada"};
+var CASA_NADA = {"Agachamento com halter":"Agachamento com o peso do corpo","Remada baixa":"Remada com mochila","Puxada frontal":"Remada com mochila","Levantamento terra romeno com halteres":"Terra romeno com mochila","Supino com halteres ou na máquina":"Flexão de braço adaptada","Desenvolvimento com halteres":"Desenvolvimento com mochila","Leg press":"Agachamento com o peso do corpo","Abdução":"Abdução deitada","Carregar halteres andando":"Carregar mochila andando","Remada com um braço":"Remada com mochila"};
+var ENFASE = {"Glúteos e pernas":["Elevação pélvica","Abdução","Abdução deitada","Passada"],
+  "Costas e braços":["Remada baixa","Remada com um braço","Puxada frontal","Remada curvada com halteres","Remada com mochila"],
+  "Abdômen e core":["Prancha","Dead bug","Carregar halteres andando","Carregar mochila andando"]};
+var SUG = {};   /* o que a Sil editou na sugestão de cada aluna, até enviar */
+function anamneseDe(id){return D.anamneses.filter(function(x){return x.aluna_id===id;}).sort(function(a,b){return a.criado_em<b.criado_em?1:-1;})[0];}
+function pessoais(id){return D.treinos.filter(function(t){return t.aluna_id===id;});}
+function lista(v){return Array.isArray(v)?v:(v?[v]:[]);}
+function tem(v,x){return lista(v).some(function(s){return String(s).indexOf(x)===0;});}
+function sugerir(a,r){
+  var mot=[],alerta=[];function M(t,ap){mot.push({t:t,ap:ap});}
+  var idadeN=a.idade||({"Até 29":25,"30 a 39":35,"40 a 49":45,"50 a 59":55,"60 ou mais":62})[r.idade]||null;
+  var zero=r.musculacao==="Nunca fiz"||r.musculacao==="Parei há mais de um ano", mais40=idadeN!=null&&idadeN>=40;
+  var dias=String(r.dias||"3").charAt(0), letras=dias==="2"?["A","B"]:["A","B","C"];
+  var plano=letras.map(function(L){return {nome:"Teu treino "+L,itens:BASE[L].map(function(n){return {nome:n,series:"2",reps:SEM_REP[n]?"":"12 a 15",obs:SEM_REP[n]?[SEM_REP[n]]:[]};})};});
+  function troca(de,para,nota){plano.forEach(function(t){t.itens.forEach(function(i){if(i.nome===de){i.nome=para;if(SEM_REP[para]){i.reps="";i.obs=[SEM_REP[para]];}if(nota)i.obs.push(nota);}});});}
+  function nota(nome,txt){plano.forEach(function(t){t.itens.forEach(function(i){if(i.nome===nome&&i.obs.indexOf(txt)<0)i.obs.push(txt);});});}
+  function tira(nome){plano.forEach(function(t){t.itens=t.itens.filter(function(i){return i.nome!==nome;});});}
+  // perfil
+  if(zero)M("Começando do zero, porque respondeu \""+r.musculacao+"\".",1);
+  else if(r.musculacao)M("Voltando, porque respondeu \""+r.musculacao+"\": faz os exercícios da tabela.",1);
+  if(mais40)M("40+ ("+(a.idade?a.idade+" anos":r.idade)+"): carga progressiva, cuidado com as articulações e impacto só aos poucos.",1);
+  M("Começa na fase Base (semanas 1 a 4): 2 séries de 12 a 15, leve, sobrando 3 ou 4 repetições. Foco em técnica.",1);
+  // dias
+  if(dias==="2")M("Quer 2 dias: treinos A e B alternados. O C entra quando ela puder vir mais.",0);
+  else if(dias==="4")M("Quer 4 dias: A, B e C, e o A se repete no quarto dia.",0);
+  else M("Quer 3 dias: A, B e C, um por dia.",1);
+  // onde treina
+  if(r.local==="Em casa, com halteres"){Object.keys(CASA_HALTER).forEach(function(k){troca(k,CASA_HALTER[k]);});M("Treina em casa com halteres: as máquinas viram exercícios com halter.",0);}
+  else if(r.local==="Em casa, sem equipamento"){Object.keys(CASA_NADA).forEach(function(k){troca(k,CASA_NADA[k]);});M("Treina em casa sem equipamento: peso do corpo e uma mochila com peso no lugar do halter.",0);}
+  // começando do zero: as versões que a Sil aprovou
+  if(zero){troca("Agachamento com halter","Sentar e levantar do banco");troca("Agachamento com o peso do corpo","Sentar e levantar do banco");
+    if(r.local==="Academia"||!r.local)troca("Passada","Leg press");else troca("Passada","Sentar e levantar do banco");
+    troca("Flexão de braço adaptada","Flexão na parede");
+    M("Versões de quem está começando: sentar e levantar do banco no lugar do agachamento, "+(r.local==="Academia"||!r.local?"leg press no lugar da passada":"sentar e levantar no lugar da passada")+" e flexão na parede.",1);}
+  if(mais40)plano.forEach(function(t){t.itens.forEach(function(i){if(/Agachamento|Sentar e levantar|Leg press|Passada/.test(i.nome))nota(i.nome,"40+: carga sobe aos poucos, sem dor no joelho.");});});
+  // dores
+  var dor=lista(r.dor);
+  if(tem(dor,"Joelho")){troca("Passada","Sentar e levantar do banco","Sem passada por enquanto, por causa do joelho.");nota("Agachamento com halter","Só até o banco, sem dor no joelho.");nota("Agachamento com o peso do corpo","Só até o banco, sem dor no joelho.");M("Dor no joelho: sem passada e sem impacto, agachamento só até o banco.",0);}
+  if(tem(dor,"Coluna lombar")){troca("Levantamento terra romeno com halteres","Elevação pélvica","No lugar do terra romeno, por causa da lombar.");troca("Terra romeno com mochila","Elevação pélvica","No lugar do terra romeno, por causa da lombar.");nota("Carregar halteres andando","Carga leve, por causa da lombar.");M("Dor na lombar: o terra romeno sai e entra a elevação pélvica; carregar peso fica leve.",0);}
+  if(tem(dor,"Ombro")){tira("Desenvolvimento com halteres");tira("Desenvolvimento com mochila");nota("Supino com halteres ou na máquina","Só até onde não doer o ombro.");M("Dor no ombro: o desenvolvimento sai por enquanto; o supino vai só até onde não dói.",0);}
+  if(tem(dor,"Quadril")){nota("Passada","Passo curto, sem dor no quadril.");M("Dor no quadril: passada com passo curto.",0);}
+  if(tem(dor,"Punho")){nota("Prancha","Apoio nos antebraços.");nota("Flexão de braço adaptada","Apoio com o punho fechado, ou na parede.");nota("Flexão na parede","Apoio com o punho fechado.");M("Dor no punho: prancha nos antebraços e flexão com o punho fechado.",0);}
+  var outraDor=dor.filter(function(d){return /^Outra/.test(d);});if(outraDor.length)M("Contou outra dor ("+outraDor.join(", ")+"): a Sil avalia antes.",0);
+  // atividades
+  var at=lista(r.atividades).filter(function(x){return x!=="Nada por enquanto";});
+  if(tem(at,"Corrida")){var c=plano[plano.length-1];c.itens.push({nome:"Elevação de panturrilha",series:"2",reps:"12 a 15",obs:["Para a corrida."]});
+    nota("Passada","Boa para quem corre: uma perna de cada vez.");nota("Elevação pélvica","Glúteo forte ajuda a correr sem dor.");
+    plano.forEach(function(t){if(t.itens.some(function(i){return /Terra romeno|Levantamento terra|Leg press|Agachamento|Sentar e levantar/.test(i.nome);}))t.obs="Não fazer na véspera da corrida longa.";});
+    M("Corre"+(r.freq?" ("+r.freq+" por semana)":"")+": mais trabalho de uma perna só, glúteo e panturrilha; o treino pesado de perna fica longe da corrida longa.",0);}
+  var outras=at.filter(function(x){return x!=="Corrida";}).map(function(x){return x.replace(/^Outra: /,"");});
+  if(outras.length)M("Já faz "+outras.join(", ").toLowerCase()+(r.freq?" ("+r.freq+" por semana)":"")+": aqui o foco é a força.",0);
+  if(!at.length)M("Não faz outra atividade hoje: o treino com a Sil é o começo de tudo.",0);
+  // ênfase
+  var enf=lista(r.enfase).filter(function(x){return ENFASE[x];});
+  enf.forEach(function(e){ENFASE[e].forEach(function(n){nota(n,"Ênfase: a partir da semana 5, +1 série.");});});
+  if(enf.length)M("Quer resultado em "+enf.join(" e ").toLowerCase()+": a partir da semana 5, uma série a mais nos exercícios dessa região. O resto do corpo continua sendo treinado.",1);
+  else if(tem(r.enfase,"Corpo todo"))M("Corpo todo por igual: sem ênfase, só a progressão normal.",1);
+  // caneta
+  if(r.caneta==="Uso agora")M("Usa caneta: atenção à carga subindo, para não perder músculo. No dia sem energia, vale o ajuste do dia.",1);
+  // online
+  if(r.modo==="Online")M("Online: ela treina sozinha, então todo exercício precisa ter o vídeo da Sil.",0);
+  // saúde
+  var sd=lista(r.saude).filter(function(x){return x!=="Nenhuma destas";});
+  if(sd.length){alerta.push("Pedir liberação médica antes de começar. Ela marcou: "+sd.join("; ")+".");
+    if(tem(sd,"Estou grávida"))alerta.push("Gestação ou pós-parto recente: treino só com liberação médica e avaliação da Sil.");}
+  // sem repetição dentro do mesmo treino
+  plano.forEach(function(t){var vis={};t.itens=t.itens.filter(function(i){if(vis[i.nome])return false;vis[i.nome]=1;return true;});});
+  var desc="Fase Base (semanas 1 a 4): 2 séries de 12 a 15, leve, sobrando 3 ou 4 repetições. Foco em técnica.";
+  return {treinos:plano.map(function(t){return {nome:t.nome,descricao:desc+(t.obs?"\n"+t.obs:""),itens:t.itens.map(function(i){return {nome:i.nome,series:i.series,reps:i.reps,obs:i.obs.join(" ")};})};}),motivos:mot,alertas:alerta};
+}
+function linhaSug(i){i=i||{};
+  return '<div class="it"><input type="text" class="ie" list="exlib" maxlength="80" placeholder="Exercício" value="'+esc(i.nome)+'"><input type="text" class="is" maxlength="6" placeholder="Séries" value="'+esc(i.series)+'"><input type="text" class="ir" maxlength="20" placeholder="Repet." value="'+esc(i.reps)+'">'+
+  '<div class="ac"><button type="button" data-m="-1" aria-label="Subir">↑</button><button type="button" data-m="1" aria-label="Descer">↓</button><button type="button" data-m="x" aria-label="Tirar">×</button></div>'+
+  '<input type="text" class="io" maxlength="200" placeholder="Observação" value="'+esc(i.obs)+'"></div>';}
+function cartaoAnamnese(a){
+  var an=anamneseDe(a.id);
+  if(!an)return '<div class="card sec"><h3>Anamnese</h3><p class="mu sm">'+(a.app_liberado?"Ela ainda não preencheu. A anamnese é a primeira coisa que aparece quando ela entra no app.":"Quando tu liberar o app, a anamnese é a primeira coisa que ela preenche.")+'</p></div>';
+  var r=an.respostas||{},s=SUG[a.id]||sugerir(a,r),env=pessoais(a.id).filter(function(t){return t.publicado;}).sort(porOrdem);
+  var h='<div class="card sec"><div class="row"><h3 style="margin:0">Anamnese</h3><span class="sp"></span><span class="mu sm">respondida em '+dt(an.criado_em)+'</span></div>'+
+    s.alertas.map(function(x){return '<div class="risco" style="margin-top:10px">'+esc(x)+'</div>';}).join("")+
+    '<dl class="dl" style="margin-top:10px">'+PERG.filter(function(q){return r[q[0]]!=null;}).map(function(q){return "<dt>"+q[1]+"</dt><dd>"+esc(lista(r[q[0]]).join(", "))+"</dd>";}).join("")+'</dl></div>';
+  h+='<div class="card sec" id="sugc"><h3>Treino sugerido</h3>';
+  if(env.length)h+='<div class="okbox" style="margin-bottom:12px">Enviado em '+dt(env[0].enviado_em)+': '+env.map(function(t){return '<button class="lnk" data-tr="'+t.id+'" style="color:inherit">'+esc(t.nome)+'</button>';}).join(", ")+'. Ela já vê no app, em "Feito para ti". Toca no nome para editar.</div>';
+  h+='<p class="mu sm" style="margin-bottom:8px">Por que esta sugestão:</p>'+s.motivos.map(function(m){return '<div class="mot"><span class="pill '+(m.ap?"aluna":"prop")+'">'+(m.ap?"regra da Sil":"proposta")+'</span><span>'+esc(m.t)+'</span></div>';}).join("")+
+    '<p class="mu sm" style="margin-top:10px">"Regra da Sil" vem do que tu aprovou. "Proposta" é sugestão minha para tu revisar.</p>';
+  h+='<datalist id="exlib">'+D.exercicios.map(function(e){return '<option value="'+esc(e.nome)+'">';}).join("")+'</datalist><div id="sugts">'+
+    s.treinos.map(function(t,k){return '<div class="sugt" data-k="'+k+'"><label class="f"><span>Nome do treino</span><input type="text" class="sn" maxlength="60" value="'+esc(t.nome)+'"></label><div class="its">'+t.itens.map(linhaSug).join("")+'</div><button type="button" class="lnk sm2" data-add="'+k+'">+ Exercício</button></div>';}).join("")+'</div>';
+  if(r.modo==="Online"){var semv={};s.treinos.forEach(function(t){t.itens.forEach(function(i){var e=D.exercicios.find(function(x){return x.nome.toLowerCase()===String(i.nome).toLowerCase();});if(!e||!e.video_url)semv[i.nome]=1;});});
+    var sv=Object.keys(semv);if(sv.length)h+='<div class="alert" style="margin-top:12px">Ela é online e '+sv.length+' exercício'+(sv.length>1?"s ainda estão":" ainda está")+' sem vídeo: '+esc(sv.join(", "))+'.</div>';}
+  h+='<div class="err" id="sugerr"></div><div class="row" style="margin-top:6px"><button class="btn" id="sugenv">'+(env.length?"Enviar de novo para ":"Enviar para ")+esc((a.nome||"ela").split(" ")[0])+'</button><button class="lnk" id="sugref">Refazer a sugestão</button></div></div>';
+  return h;
+}
+function lerSug(){return [].slice.call(document.querySelectorAll("#sugts .sugt")).map(function(b){return {nome:$(".sn",b).value.trim(),itens:[].slice.call(b.querySelectorAll(".it")).map(function(l){return {nome:$(".ie",l).value.trim(),series:$(".is",l).value.trim(),reps:$(".ir",l).value.trim(),obs:$(".io",l).value.trim()};}).filter(function(i){return i.nome;})};});}
+function ligarAnamnese(a){
+  if(!$("#sugc"))return;
+  var an=anamneseDe(a.id),base=sugerir(a,an.respostas||{});
+  function guarda(){var s=SUG[a.id]||base,ts=lerSug();SUG[a.id]={motivos:s.motivos,alertas:s.alertas,treinos:ts.map(function(t,k){return {nome:t.nome,descricao:(s.treinos[k]||base.treinos[0]).descricao,itens:t.itens};})};}
+  $("#sugts").addEventListener("input",guarda);
+  $("#sugts").addEventListener("click",function(e){var b=e.target.closest("[data-m]"),ad=e.target.closest("[data-add]");
+    if(ad){ad.previousElementSibling.insertAdjacentHTML("beforeend",linhaSug(null));guarda();return;}
+    if(!b)return;var l=b.closest(".it"),m=b.dataset.m;
+    if(m==="x")l.remove();else if(m==="-1"&&l.previousElementSibling)l.parentNode.insertBefore(l,l.previousElementSibling);else if(m==="1"&&l.nextElementSibling)l.parentNode.insertBefore(l.nextElementSibling,l);guarda();});
+  document.querySelectorAll("#sugc [data-tr]").forEach(function(b){b.onclick=function(){abrirTreino(b.dataset.tr);};});
+  $("#sugref").onclick=function(){delete SUG[a.id];vPessoa();};
+  $("#sugenv").onclick=function(){
+    var ts=lerSug(),s=SUG[a.id]||base;
+    if(!ts.length||ts.some(function(t){return !t.nome||!t.itens.length;})){$("#sugerr").textContent="Cada treino precisa de nome e de pelo menos um exercício.";return;}
+    if(!a.app_liberado){$("#sugerr").textContent="O app dela está bloqueado. Libera no cartão App da aluna antes de enviar.";return;}
+    if(s.alertas.length&&!confirm("Ela marcou algo na saúde e precisa de liberação médica. Enviar o treino mesmo assim?"))return;
+    var motivo=s.motivos.map(function(m){return (m.ap?"[regra da Sil] ":"[proposta] ")+m.t;}).join("\n");
+    salvar(async function(){
+      for(var k=0;k<ts.length;k++)for(var j=0;j<ts[k].itens.length;j++){var n=ts[k].itens[j].nome;
+        if(!D.exercicios.some(function(e){return e.nome.toLowerCase()===n.toLowerCase();}))await DB.insert("exercicios",{nome:n.slice(0,80)});}
+      var ant=pessoais(a.id).filter(function(t){return t.publicado;});
+      for(var i=0;i<ant.length;i++)await DB.update("treinos",ant[i].id,{publicado:false});
+      var agora=new Date().toISOString();
+      for(var q=0;q<ts.length;q++){var t=ts[q];
+        await DB.insert("treinos",{nome:t.nome.slice(0,60),grupo:"Feito para ti",descricao:((s.treinos[q]||base.treinos[0]).descricao||"").slice(0,800),ordem:q+1,publicado:true,aluna_id:a.id,motivo:motivo.slice(0,4000),enviado_em:agora,
+          itens:t.itens.map(function(i){var e=D.exercicios.find(function(x){return x.nome.toLowerCase()===i.nome.toLowerCase();});return {exercicio_id:e.id,series:i.series,reps:i.reps,obs:i.obs};})});}
+      delete SUG[a.id];
+    },"Treino enviado para "+(a.nome||"ela").split(" ")[0]).then(vPessoa);};
+}
+
 /* ---------- a ficha de uma pessoa ---------- */
 var aberta=null;
 function abrir(id){aberta=id;$("#ov").classList.add("on");document.body.style.overflow="hidden";vPessoa();}
@@ -476,6 +619,8 @@ function vPessoa(){
   '<div class="chk" style="margin-bottom:12px"><label><input type="checkbox" id="apl"'+(a.app_liberado?" checked":"")+'> App liberado</label></div>'+
   '<label class="f"><span>Ajuste só dela (aparece no topo dos treinos no app)</span><textarea id="apt" placeholder="Ex.: na passada, usa o banco até a semana 4">'+esc(a.treino_atual)+'</textarea></label>'+
   '<div class="err" id="aperr"></div><button class="btn">Salvar app</button></form></div>';
+
+  h+=cartaoAnamnese(a);
 
   h+='<div class="card sec"><h3>Respostas da ficha</h3><dl class="dl">'+[["Foco",a.foco],["Parte do corpo",a.regiao],["Caneta",a.caneta],["Hoje",a.nivel],["Plano",a.plano],["Começar",a.inicio],["Dias",arr(a.dias).join(", ")],["Horário",arr(a.horarios).join(", ")]].map(function(r){return "<dt>"+r[0]+"</dt><dd>"+esc(r[1]||"-")+"</dd>";}).join("")+'</dl></div>';
 
@@ -527,6 +672,7 @@ function vPessoa(){
   h+='</div>';
   $("#pane").innerHTML=h;
   $("#px").onclick=fechar;
+  ligarAnamnese(a);
   document.querySelectorAll("input[name=pst]").forEach(function(r){r.onchange=function(){salvar(function(){return DB.update("alunas",a.id,{status:r.value});},"Agora: "+ST[r.value]).then(vPessoa);};});
   $("#pf").onsubmit=function(e){e.preventDefault();salvar(function(){return DB.update("alunas",a.id,{nome:$("#pn").value.trim()||null,whatsapp:$("#pw").value.trim()||null,idade:num($("#pa").value),turma_id:$("#pt").value||null,inicio_em:$("#pi").value||null,objetivo:$("#po").value.trim()||null,liberacao_medica:$("#pl").checked,observacoes:$("#pob").value.trim()||null});},"Dados salvos").then(vPessoa);};
   $("#plmais").onclick=function(){$("#plrows").insertAdjacentHTML("beforeend",linhaTeste(null));var ns=document.querySelectorAll("#plrows .avn");ns[ns.length-1].focus();};
@@ -586,7 +732,10 @@ function seed(){
     {nome:"Treino C",ordem:3,itens:[I(EX[10]),I(EX[11]),I(EX[12]),I(EX[13],"Começando do zero: flexão na parede."),I(EX[14],"A distância, a Sil combina contigo.","")]}]
     .map(function(x){return Object.assign({id:uid(),criado_em:dAgo(20),grupo:"Academia",descricao:desc,publicado:true},x);});
   var fe=[];[[tr[0],6],[tr[1],4],[tr[2],1]].forEach(function(p){p[0].itens.forEach(function(i,k){fe.push({id:uid(),criado_em:dAgo(p[1]),aluna_id:al[0].id,treino_id:p[0].id,exercicio_id:i.exercicio_id,data:dia(p[1]),carga_kg:k===0?[8,12,50][[6,4,1].indexOf(p[1])]:null,reps:null});});});
-  return {turmas:[t1],alunas:al,avaliacoes:pl,registros:rg,exercicios:ex,treinos:tr,feitos:fe};
+  al[1].email="bruna.exemplo@email.com";al[1].app_liberado=true;
+  var an=[{id:uid(),criado_em:dAgo(1),aluna_id:al[0].id,respostas:{modo:"Presencial, na turma",local:"Academia",idade:"40 a 49",musculacao:"Nunca fiz",atividades:["Caminhada"],freq:"3 ou 4 vezes",dias:"2 dias",enfase:["Glúteos e pernas"],dor:["Não tenho"],saude:["Nenhuma destas"],caneta:"Uso agora",objetivo:["Emagrecer sem perder músculo","Ter mais disposição"],_versao:1}},
+    {id:uid(),criado_em:dAgo(0),aluna_id:al[1].id,respostas:{modo:"Online",local:"Em casa, com halteres",idade:"30 a 39",musculacao:"Parei há menos de um ano",atividades:["Corrida","Outra: remo"],freq:"3 ou 4 vezes",dias:"3 dias",enfase:["Costas e braços","Abdômen e core"],dor:["Joelho"],saude:["Tenho pressão alta ou tomo remédio para pressão"],caneta:"Não uso",objetivo:["Ganhar força"],_versao:1}}];
+  return {turmas:[t1],alunas:al,avaliacoes:pl,registros:rg,exercicios:ex,treinos:tr,feitos:fe,anamneses:an};
 }
 
 start();

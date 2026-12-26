@@ -147,6 +147,20 @@ create table if not exists public.feitos (
   reps         int check (reps is null or reps between 0 and 200)
 );
 
+-- Anamnese e treino individual (desde 2026-12-25) --------------------------
+-- A aluna responde a anamnese no primeiro acesso ao app (só opções). No painel,
+-- a Sil vê as respostas, uma sugestão de treino com o motivo, edita e envia:
+-- o treino enviado é um "treinos" com aluna_id, que só aquela aluna vê.
+create table if not exists public.anamneses (
+  id        uuid primary key default gen_random_uuid(),
+  criado_em timestamptz not null default now(),
+  aluna_id  uuid not null references public.alunas(id),
+  respostas jsonb not null check (jsonb_typeof(respostas) = 'object' and char_length(respostas::text) <= 8000)
+);
+alter table public.treinos add column if not exists aluna_id   uuid references public.alunas(id);
+alter table public.treinos add column if not exists motivo     text check (char_length(coalesce(motivo,'')) <= 4000);
+alter table public.treinos add column if not exists enviado_em timestamptz;
+
 -- Os treinos A, B e C aprovados pela Sil em 2026-12-23 (fase Base), como rascunho.
 -- Só entra se ainda não existe nenhum treino. Ela publica pelo painel.
 do $$ begin
@@ -201,6 +215,7 @@ alter table public.avaliacoes enable row level security;
 alter table public.exercicios enable row level security;
 alter table public.treinos    enable row level security;
 alter table public.feitos     enable row level security;
+alter table public.anamneses  enable row level security;
 alter table public.equipe     enable row level security;   -- sem regra: ninguém lê pelo site
 
 -- Quem está logado é da equipe?
@@ -256,7 +271,7 @@ create policy ficha_publica on public.alunas for insert to anon
 -- A equipe (Sil e Thiago, logados): lê e edita tudo. Sem apagar.
 -- Antes de 2026-12-25 bastava estar logado; agora é preciso estar na lista "equipe".
 do $$ declare t text; begin
-  foreach t in array array['turmas','alunas','placares','registros','avaliacoes','exercicios','treinos','feitos'] loop
+  foreach t in array array['turmas','alunas','placares','registros','avaliacoes','exercicios','treinos','feitos','anamneses'] loop
     execute format('drop policy if exists sil_le on public.%I', t);
     execute format('drop policy if exists sil_grava on public.%I', t);
     execute format('drop policy if exists sil_edita on public.%I', t);
@@ -277,7 +292,15 @@ create policy aluna_le on public.registros for select to authenticated
 -- Treinos: a aluna com o app liberado vê os publicados e a biblioteca de exercícios.
 drop policy if exists aluna_le on public.treinos;
 create policy aluna_le on public.treinos for select to authenticated
-  using (publicado and exists (select 1 from public.minhas_alunas()));
+  using (publicado and ((aluna_id is null and exists (select 1 from public.minhas_alunas()))
+                        or aluna_id in (select public.minhas_alunas())));
+-- Anamnese: a aluna vê e manda só a dela.
+drop policy if exists aluna_le on public.anamneses;
+create policy aluna_le on public.anamneses for select to authenticated
+  using (aluna_id in (select public.minhas_alunas()));
+drop policy if exists aluna_manda on public.anamneses;
+create policy aluna_manda on public.anamneses for insert to authenticated
+  with check (aluna_id in (select public.minhas_alunas()));
 drop policy if exists aluna_le on public.exercicios;
 create policy aluna_le on public.exercicios for select to authenticated
   using (exists (select 1 from public.minhas_alunas()));
@@ -295,5 +318,5 @@ create policy aluna_desmarca on public.feitos for delete to authenticated
 
 grant insert on public.alunas to anon;
 grant select, insert, update on public.turmas, public.alunas, public.placares, public.registros, public.avaliacoes,
-  public.exercicios, public.treinos, public.feitos to authenticated;
+  public.exercicios, public.treinos, public.feitos, public.anamneses to authenticated;
 grant delete on public.feitos to authenticated;   -- só a regra aluna_desmarca deixa apagar

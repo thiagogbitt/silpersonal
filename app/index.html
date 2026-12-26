@@ -76,6 +76,9 @@ svg.spark{display:block;flex:0 0 auto}
 .pc .nm span{font-size:12.5px;color:#d8d2c8}
 .pc .ok{position:absolute;top:10px;right:10px;z-index:1;background:var(--g2);color:#16130d;border-radius:999px;font-size:12px;font-weight:700;padding:2px 9px}
 .pc.on{border-color:var(--g)}
+.pc .pb{position:absolute;left:12px;right:12px;bottom:7px;height:3px;border-radius:9px;background:rgba(255,255,255,.18);z-index:1;overflow:hidden}.pc .pb i{display:block;height:100%;background:var(--g2)}
+.pc.lk{opacity:.55}.pc.ag{border-color:var(--g)}
+.fav{background:none;border:1px solid var(--l2);border-radius:999px;color:var(--tx);cursor:pointer;font-size:14px;padding:6px 12px;white-space:nowrap}.fav.on{border-color:var(--g);color:var(--g2)}
 .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
 .semana div{border-radius:12px;padding:8px 0;background:var(--bg3);font-size:12.5px;color:var(--mu)}
 .semana div.f{background:rgba(201,168,106,.18);color:var(--g2)}
@@ -108,6 +111,15 @@ svg.spark{display:block;flex:0 0 auto}
 .vals span:nth-child(even){text-align:right;color:var(--g2)}
 .lin{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--l2)}.lin:last-child{border-bottom:0}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.dl dt{color:var(--mu)}
+.wiz{max-width:560px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column}
+.wiz .bar{height:4px;border-radius:99px;background:var(--bg3);overflow:hidden;flex:1}.wiz .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--g2))}
+.wiz h1{font-size:26px;margin:26px 0 6px}
+.ops{display:grid;gap:10px;margin:18px 0}
+.op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--l2);border-radius:14px;padding:15px 16px;cursor:pointer;color:var(--tx);font-size:16px}
+.op .bx{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--l2);flex:0 0 22px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.op.mult .bx{border-radius:7px}
+.op.on{border-color:var(--g);background:rgba(201,168,106,.10)}.op.on .bx{background:var(--g2);border-color:var(--g2);color:#16130d}
+.wiz .pe{margin-top:auto;padding-top:10px}
 .toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--g2);color:#16130d;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:60;display:none;white-space:nowrap}
 </style>
 </head>
@@ -129,12 +141,28 @@ var REAL = !!(CFG.url && CFG.key && window.supabase);
 var LINK = (location.hash.match(/type=(invite|recovery|signup|email)/) || [])[1] || "";
 var sb = REAL ? window.supabase.createClient(CFG.url, CFG.key) : null;
 var VOLTA = location.origin + location.pathname;
-var GRUPOS = ["Comece aqui","Academia","Em casa"];
+var GRUPOS = ["Feito para ti","Comece aqui","Academia","Em casa"];
+/* A anamnese: só opções. O campo de escrever só aparece em "Outra". */
+var Q=[
+ {k:"modo",t:"Como tu vai treinar com a Sil?",o:["Presencial, na turma","Online"]},
+ {k:"local",t:"Onde tu vai treinar?",o:["Academia","Em casa, com halteres","Em casa, sem equipamento"]},
+ {k:"idade",t:"Qual a tua idade?",o:["Até 29","30 a 39","40 a 49","50 a 59","60 ou mais"]},
+ {k:"musculacao",t:"Tu já fez musculação?",o:["Nunca fiz","Parei há mais de um ano","Parei há menos de um ano","Treino hoje"]},
+ {k:"atividades",t:"Além disso, o que tu faz hoje?",s:"Pode marcar mais de uma.",m:9,o:["Nada por enquanto","Caminhada","Corrida","Bike","Natação","Dança","Luta ou funcional","Pilates ou yoga","Outra"],x:["Nada por enquanto"],outro:"Outra"},
+ {k:"freq",t:"Quantas vezes por semana tu faz isso?",o:["1 vez","2 vezes","3 ou 4 vezes","5 ou mais"],se:function(a){var v=a.atividades||[];return v.length&&v[0]!=="Nada por enquanto";}},
+ {k:"dias",t:"Quantos dias por semana tu quer treinar com a Sil?",o:["2 dias","3 dias","4 dias"]},
+ {k:"enfase",t:"Onde tu mais quer resultado?",s:"Até 2.",m:2,o:["Glúteos e pernas","Costas e braços","Abdômen e core","Corpo todo por igual"],x:["Corpo todo por igual"]},
+ {k:"dor",t:"Tem alguma dor ou lesão hoje?",s:"Pode marcar mais de uma.",m:7,o:["Não tenho","Joelho","Coluna lombar","Ombro","Quadril","Punho","Outra"],x:["Não tenho"],outro:"Outra"},
+ {k:"saude",t:"Alguma destas vale para ti?",s:"Pode marcar mais de uma. É para a Sil cuidar de ti com segurança.",m:8,o:["Nenhuma destas","Um médico já disse que tenho problema no coração","Sinto dor no peito quando faço esforço","Tenho tontura ou já desmaiei","Tenho pressão alta ou tomo remédio para pressão","Tenho problema nos ossos ou nas articulações que piora com exercício","Estou grávida ou tive bebê há menos de 6 meses","Outra razão para ter cuidado"],x:["Nenhuma destas"],outro:"Outra razão para ter cuidado"},
+ {k:"caneta",t:"Tu usa caneta emagrecedora?",s:"É só para a Sil saber. Quem cuida da caneta é o teu médico.",o:["Uso agora","Já usei e parei","Não uso"]},
+ {k:"objetivo",t:"O que tu mais quer conseguir?",s:"Até 2.",m:2,o:["Ganhar força","Emagrecer sem perder músculo","Ter mais disposição","Voltar a treinar e não parar","Melhorar a postura e as dores","Me sentir bem comigo de novo","Outro"],outro:"Outro"}
+];
+var AN={},AQ=0,AOUT={};
 
 var M = vazio();
 var V = {aba:"inicio"};   /* tela atual: aba, ou treino (t) e exercício (i) */
 
-function vazio(){return {ficha:null,avaliacoes:[],registros:[],treinos:[],exercicios:[],feitos:[]};}
+function vazio(){return {ficha:null,avaliacoes:[],registros:[],treinos:[],exercicios:[],feitos:[],anamneses:[]};}
 function $(s,r){return (r||document).querySelector(s);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function hoje(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -192,7 +220,7 @@ function telaSenha(){
   $("#app").innerHTML='<div class="login"><div class="logo" style="margin-bottom:26px">Sil<b>.</b></div><h1>Senha nova</h1><p class="mu">Escolhe a senha que tu vai usar no app.</p><form id="nf"><label class="f"><span>Senha nova (mínimo 8 letras ou números)</span><input type="password" id="np" minlength="8" autocomplete="new-password" required></label><button class="btn full">Salvar e entrar</button><div class="err" id="nerr"></div></form></div>';
   $("#nf").onsubmit=async function(e){e.preventDefault();var r=await sb.auth.updateUser({password:$("#np").value});if(r.error){$("#nerr").textContent=r.error.message;return;}history.replaceState(null,"",location.pathname);entrar();};
 }
-async function sair(){if(REAL)await sb.auth.signOut();M=vazio();V={aba:"inicio"};telaLogin();}
+async function sair(){if(REAL)await sb.auth.signOut();M=vazio();AN={};AQ=0;AOUT={};V={aba:"inicio"};telaLogin();}
 
 async function entrar(){
   if(LINK)history.replaceState(null,"",location.pathname);
@@ -208,7 +236,7 @@ async function entrar(){
         'Teu acesso ainda não foi liberado. Avisa a Sil qual e-mail tu usou aqui: ela libera no painel e aí tudo aparece.</p>')+
         '<button class="lnk" id="bs" style="margin-top:14px">Sair</button></div>';
       $("#bs").onclick=sair;return;}
-    var ts=[["avaliacoes","data"],["registros","data"],["treinos","ordem"],["exercicios","nome"],["feitos","data"]];
+    var ts=[["avaliacoes","data"],["registros","data"],["treinos","ordem"],["exercicios","nome"],["feitos","data"],["anamneses","criado_em"]];
     var rs=await Promise.all(ts.map(function(t){return sb.from(t[0]).select("*").order(t[1]);}));
     rs.forEach(function(r,i){if(r.error)throw r.error;M[ts[i][0]]=r.data||[];});
   }catch(e){$("#app").innerHTML='<div class="login"><div class="alert">Não consegui abrir agora: '+esc(e.message||e)+'</div><button class="lnk" id="bs" style="margin-top:14px">Sair</button></div>';$("#bs").onclick=sair;return;}
@@ -223,17 +251,35 @@ function voltar(){if(history.state&&(history.state.t||history.state.info))histor
 
 /* ---------- dados ---------- */
 function exDe(id){return M.exercicios.find(function(x){return x.id===id;});}
-function trDe(id){return M.treinos.find(function(x){return x.id===id;});}
+function trDe(id){var t=M.treinos.find(function(x){return x.id===id;});return t&&t.aluna_id&&t.grupo!=="Feito para ti"?Object.assign({},t,{grupo:"Feito para ti"}):t;}
 function itens(t){return arr(t&&t.itens).filter(function(i){return exDe(i.exercicio_id);});}
 function feitoHoje(t,exId){return M.feitos.find(function(f){return f.treino_id===t.id&&f.exercicio_id===exId&&f.data===hoje();});}
 function vezes(t){var d={};M.feitos.forEach(function(f){if(f.treino_id===t.id)d[f.data]=1;});return Object.keys(d).length;}
+/* a trilha: as fases do Método SIL aprovadas pela Sil, contadas desde o começo dela */
+var FASES=[
+ {k:"base",n:"Fase Base",s:"Semanas 1 a 4",de:1,ate:4,sr:"2 séries de 12 a 15",tx:"Leve, sobrando 3 ou 4 repetições. O foco é aprender a técnica."},
+ {k:"forca",n:"Fase Força",s:"Semanas 5 a 8",de:5,ate:8,sr:"3 séries de 8 a 12",tx:"A carga começa a subir. Na região que tu escolheu, entra uma série a mais."},
+ {k:"autonomia",n:"Fase Autonomia",s:"Semana 9 em diante",de:9,ate:12,sr:"3 ou 4 séries de 6 a 10",tx:"Mais carga e menos repetições. Tu já sabe o caminho, a Sil ajusta contigo."}];
+function inicioTrilha(){var c=[];if(M.ficha.inicio_em)c.push(String(M.ficha.inicio_em).slice(0,10));
+  M.feitos.forEach(function(f){c.push(f.data);});if(!c.length&&M.anamneses[0])c.push(String(M.anamneses[0].criado_em).slice(0,10));
+  c.sort();return c[0]||hoje();}
+function semanaAtual(){var a=new Date(inicioTrilha()+"T12:00:00"),b=new Date(hoje()+"T12:00:00");return Math.max(1,Math.floor((b-a)/864e5/7)+1);}
+function faseDe(sem){return FASES.find(function(f){return sem>=f.de&&sem<=f.ate;})||FASES[FASES.length-1];}
+function progFase(f,sem){if(sem>f.ate&&f.k!=="autonomia")return 1;if(sem<f.de)return 0;return Math.min(1,(sem-f.de+1)/(f.ate-f.de+1));}
+function favKey(){return "silapp_fav_"+(M.ficha&&M.ficha.id||"x");}
+function favs(){try{return JSON.parse(localStorage.getItem(favKey())||"[]");}catch(e){return [];}}
+function ehFav(id){return favs().indexOf(id)>-1;}
+function trocaFav(id){var l=favs(),i=l.indexOf(id);if(i>-1)l.splice(i,1);else l.unshift(id);try{localStorage.setItem(favKey(),JSON.stringify(l.slice(0,60)));}catch(e){}return i<0;}
+function ondeEsta(exId){var gs=grupos();for(var g=0;g<gs.length;g++)for(var k=0;k<gs[g][1].length;k++){var tr=gs[g][1][k],it=itens(tr);for(var i=0;i<it.length;i++)if(it[i].exercicio_id===exId)return {t:tr.id,i:i};}return null;}
 function letra(n){var p=String(n||"").trim().split(/\s+/),u=p[p.length-1]||"";return u.length<=2?u.toUpperCase():u.charAt(0).toUpperCase();}
-function grupos(){var g={},o=[];M.treinos.slice().sort(function(a,b){return (a.ordem||0)-(b.ordem||0);}).forEach(function(t){var k=t.grupo||"Academia";if(!g[k]){g[k]=[];o.push(k);}g[k].push(t);});
+function grupos(){var g={},o=[];M.treinos.slice().map(function(t){return t.aluna_id?Object.assign({},t,{grupo:"Feito para ti"}):t;}).sort(function(a,b){return (a.ordem||0)-(b.ordem||0);}).forEach(function(t){var k=t.grupo||"Academia";if(!g[k]){g[k]=[];o.push(k);}g[k].push(t);});
   o.sort(function(a,b){var ia=GRUPOS.indexOf(a),ib=GRUPOS.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});return o.map(function(k){return [k,g[k]];});}
 /* o treino de hoje: o seguinte ao último que ela fez, na fileira dele */
 function treinoDoDia(){
   var feito=M.feitos.slice().sort(function(a,b){return a.data<b.data?1:a.data>b.data?-1:(a.criado_em<b.criado_em?1:-1);})[0];
   var gs=grupos();if(!gs.length)return null;
+  var pes=gs.find(function(x){return x[0]==="Feito para ti";});
+  if(pes){gs=[pes];if(feito&&trDe(feito.treino_id)&&(trDe(feito.treino_id).grupo!=="Feito para ti"))feito=null;}
   if(feito){var t=trDe(feito.treino_id);
     if(t){if(feito.data===hoje()){var falta=itens(t).some(function(i){return !feitoHoje(t,i.exercicio_id);});if(falta)return t;}
       var g=gs.find(function(x){return x[0]===(t.grupo||"Academia");});if(g){var l=g[1],i=l.indexOf(t);return l[(i+1)%l.length];}}}
@@ -253,6 +299,7 @@ async function desmarcar(f){
 var ABAS=[["inicio","Início"],["jornada","Jornada"],["recados","Recados"],["eu","Eu"]];
 function render(){
   if(!M.ficha)return;
+  if(!M.anamneses.length){vAnamnese();return;}
   var dentro=V.t||V.info;
   var h=(REAL?"":'<div class="demo">Modo exemplo: nada aqui é de aluna de verdade.</div>')+
     (dentro?'<div class="top"><div class="in"><button class="back" id="bk" aria-label="Voltar">←</button><span class="sp"></span><div class="logo">Sil<b>.</b></div></div></div>':
@@ -268,6 +315,44 @@ function render(){
   else ({inicio:vInicio,jornada:vJornada,recados:vRecados,eu:vEu})[V.aba]();
 }
 
+function qs(){return Q.filter(function(q){return !q.se||q.se(AN);});}
+function vAnamnese(){
+  var l=qs(),fim=AQ>=l.length,nome=(M.ficha.nome||"").split(" ")[0];
+  var h=(REAL?"":'<div class="demo">Modo exemplo: nada aqui é de aluna de verdade.</div>')+'<div class="wiz"><div class="row" style="flex-wrap:nowrap">'+(AQ>0?'<button class="back" id="wb" aria-label="Voltar">←</button>':'<div class="logo">Sil<b>.</b></div>')+'<div class="bar"><i style="width:'+Math.round(Math.min(AQ,l.length)/(l.length+1)*100)+'%"></i></div><span class="mu sm">'+Math.min(AQ+1,l.length+1)+'/'+(l.length+1)+'</span></div>';
+  if(AQ===0&&!Object.keys(AN).length)h+='<p class="code" style="margin-top:22px;color:var(--g);letter-spacing:.12em">ANTES DO PRIMEIRO TREINO</p>';
+  if(fim){
+    h+='<h1>Pronto'+(nome?", "+esc(nome):"")+'.</h1><p class="mu">A Sil recebe as tuas respostas e monta o teu treino a partir delas.</p>'+
+      '<div class="ops"><button class="op mult'+(AN._aceite?" on":"")+'" id="wac"><span class="bx">'+(AN._aceite?"✓":"")+'</span><span>As respostas são verdadeiras e eu sei que servem só para a Sil montar o meu treino.</span></button></div>'+
+      '<div class="pe"><button class="btn full" id="wenv"'+(AN._aceite?"":" disabled style=\"opacity:.45\"")+'>Enviar para a Sil</button><div class="err" id="werr"></div></div></div>';
+    $("#app").innerHTML=h;
+    $("#wac").onclick=function(){AN._aceite=!AN._aceite;vAnamnese();};
+    if(AQ>0)$("#wb").onclick=function(){AQ--;vAnamnese();};
+    $("#wenv").onclick=async function(){if(!AN._aceite)return;var b=this;b.disabled=true;
+      var r={};l.forEach(function(q){var v=AN[q.k];if(v==null)return;var tr=function(x){return q.outro&&x===q.outro&&AOUT[q.k]?x+": "+AOUT[q.k]:x;};r[q.k]=Array.isArray(v)?v.map(tr):tr(v);});
+      r._versao=1;
+      try{
+        if(REAL){var x=await sb.from("anamneses").insert({aluna_id:M.ficha.id,respostas:r}).select().single();if(x.error)throw x.error;M.anamneses.push(x.data);}
+        else M.anamneses.push({id:uid(),criado_em:new Date().toISOString(),aluna_id:M.ficha.id,respostas:r});
+      }catch(e){b.disabled=false;$("#werr").textContent="Não consegui enviar: "+(e.message||e);return;}
+      V={aba:"inicio"};history.replaceState(V,"");render();scrollTo(0,0);toast("A Sil recebeu as tuas respostas");};
+    return;}
+  var q=l[AQ],v=AN[q.k],mult=!!q.m,sel=function(o){return mult?(v||[]).indexOf(o)>-1:v===o;};
+  var temOutro=q.outro&&sel(q.outro);
+  h+='<h1>'+esc(q.t)+'</h1>'+(q.s?'<p class="mu">'+esc(q.s)+'</p>':"")+'<div class="ops">'+q.o.map(function(o,i){return '<button class="op'+(mult?" mult":"")+(sel(o)?" on":"")+'" data-o="'+i+'"><span class="bx">'+(sel(o)?"✓":"")+'</span><span>'+esc(o)+'</span></button>';}).join("")+'</div>'+
+    (temOutro?'<label class="f"><span>Qual? (curtinho)</span><input type="text" id="wout" maxlength="80" value="'+esc(AOUT[q.k]||"")+'"></label>':"")+
+    ((mult||temOutro)?'<div class="pe"><button class="btn full" id="wnx"'+((mult?(v||[]).length:v)?"":" disabled style=\"opacity:.45\"")+'>Continuar</button></div>':"")+'</div>';
+  $("#app").innerHTML=h;
+  if(AQ>0)$("#wb").onclick=function(){AQ--;vAnamnese();scrollTo(0,0);};
+  if($("#wout"))$("#wout").oninput=function(){AOUT[q.k]=this.value.trim();};
+  document.querySelectorAll("[data-o]").forEach(function(b){b.onclick=function(){var o=q.o[Number(b.dataset.o)];
+    if(mult){var a=(AN[q.k]||[]).slice(),i=a.indexOf(o);
+      if(i>-1)a.splice(i,1);
+      else if(q.x&&q.x.indexOf(o)>-1)a=[o];
+      else{a=a.filter(function(z){return !(q.x&&q.x.indexOf(z)>-1);});if(a.length>=q.m)a.shift();a.push(o);}
+      AN[q.k]=a;vAnamnese();if(o===q.outro&&$("#wout"))$("#wout").focus();}
+    else{AN[q.k]=o;if(o===q.outro){vAnamnese();$("#wout").focus();}else{AQ++;vAnamnese();scrollTo(0,0);}}};});
+  if($("#wnx"))$("#wnx").onclick=function(){AQ++;vAnamnese();scrollTo(0,0);};
+}
 function cartaoTreino(t,k){
   var it=itens(t),c=it.length?it.map(function(i){return thumb(exDe(i.exercicio_id).video_url);}).find(Boolean):"";
   var hj=it.length&&it.every(function(i){return feitoHoje(t,i.exercicio_id);}),n=vezes(t);
@@ -282,6 +367,7 @@ function vInicio(){
     h+='<p class="mu" style="margin-bottom:14px">'+(fe?"Tu já começou o "+esc(td.nome)+" hoje: "+fe+" de "+it.length+".":"Teu treino de hoje: <span class=\"k\">"+esc(td.nome)+"</span>.")+'</p><button class="btn full" id="bhj">'+(fe?"Continuar":"Começar o "+esc(td.nome))+'</button>';}
   else h+='<p class="mu">A Sil está montando os teus treinos. Eles aparecem aqui.</p>';
   h+='</div></div>';
+  if(!M.treinos.some(function(t){return t.aluna_id;}))h+='<div class="card hero2"><div class="code" style="margin-bottom:4px">TEU TREINO</div>A Sil recebeu as tuas respostas e está montando o teu treino. Ele aparece aqui em cima, na fileira "Feito para ti".</div>';
   if(f.treino_atual)h+='<div class="card hero2"><div class="code" style="margin-bottom:4px">A SIL AJUSTOU PARA TI</div><div class="pre">'+esc(f.treino_atual)+'</div></div>';
   // a semana
   var ds=[],d0=new Date();d0.setHours(12,0,0,0);var dw=(d0.getDay()+6)%7;
@@ -291,14 +377,24 @@ function vInicio(){
     ["S","T","Q","Q","S","S","D"].map(function(l,i){return '<div class="'+(fs[ds[i]]?"f":"")+(ds[i]===hoje()?" h":"")+'">'+l+'<i>'+(fs[ds[i]]?"●":"·")+'</i></div>';}).join("")+'</div></div>';
   // fileiras
   var k=0;
+  grupos().filter(function(g){return g[0]==="Feito para ti";}).forEach(function(g){
+    h+='<div class="fila"><h2>Feito para ti <span class="mu sm">pela Sil</span></h2><div class="trilho">'+g[1].map(function(t){return cartaoTreino(t,k++);}).join("")+'</div></div>';});
+  var sem=semanaAtual(),fa=faseDe(sem);
+  h+='<div class="fila"><h2>Tua trilha <span class="mu sm">semana '+sem+' · '+esc(fa.n)+'</span></h2><div class="trilho">'+FASES.map(function(f,n){var pr=progFase(f,sem),ag=f===fa,lk=sem<f.de;
+    return '<button class="pc'+(ag?" ag":"")+(lk?" lk":"")+'" data-info="fase:'+f.k+'"><span class="fu g'+(n%3+1)+'"></span><span class="le">'+(n+1)+'</span>'+(ag?'<span class="ok">agora</span>':pr===1?'<span class="ok">feita</span>':"")+
+      '<span class="nm" style="bottom:18px"><b>'+esc(f.n)+'</b><span>'+esc(f.s)+'</span></span><span class="pb"><i style="width:'+Math.round(pr*100)+'%"></i></span></button>';}).join("")+'</div></div>';
+  var fv=favs().map(function(id){return exDe(id);}).filter(function(e){return e&&ondeEsta(e.id);});
+  if(fv.length)h+='<div class="fila"><h2>Teus favoritos</h2><div class="trilho">'+fv.map(function(e,n){var th=thumb(e.video_url);
+    return '<button class="pc" data-fav="'+e.id+'"><span class="fu'+(th?"":" g"+(n%3+1))+'"'+(th?' style="background-image:url('+th+');filter:brightness(.55) saturate(.8)"':"")+'></span>'+(th?"":'<span class="le">♥</span>')+'<span class="nm"><b>'+esc(e.nome)+'</b><span>'+(e.video_url?"com vídeo":"vídeo em breve")+'</span></span></button>';}).join("")+'</div></div>';
   h+='<div class="fila"><h2>Comece aqui</h2><div class="trilho">'+
     '<button class="pc" data-info="metodo"><span class="fu g1"></span><span class="le">SIL</span><span class="nm"><b>O Método SIL</b><span>Sentir, Identidade, Levantar</span></span></button>'+
     '<button class="pc" data-info="como"><span class="fu g2"></span><span class="le">?</span><span class="nm"><b>Como usar o app</b><span>em 1 minuto</span></span></button>'+
     grupos().filter(function(g){return g[0]==="Comece aqui";}).map(function(g){return g[1].map(function(t){return cartaoTreino(t,k++);}).join("");}).join("")+'</div></div>';
-  grupos().filter(function(g){return g[0]!=="Comece aqui";}).forEach(function(g){
+  grupos().filter(function(g){return g[0]!=="Comece aqui"&&g[0]!=="Feito para ti";}).forEach(function(g){
     h+='<div class="fila"><h2>'+esc(g[0])+'</h2><div class="trilho">'+g[1].map(function(t){return cartaoTreino(t,k++);}).join("")+'</div></div>';});
   if(!M.treinos.length)h+='<div class="empty">Os treinos aparecem aqui quando a Sil publicar.</div>';
   $("#main").innerHTML=h;
+  document.querySelectorAll("[data-fav]").forEach(function(b){b.onclick=function(){var w=ondeEsta(b.dataset.fav);if(!w)return;history.pushState({t:w.t},"");ir(w);};});
   if($("#bhj"))$("#bhj").onclick=function(){var it=itens(td),p=it.findIndex(function(i){return !feitoHoje(td,i.exercicio_id);});if(p>0){history.pushState({t:td.id},"");}ir(p>0?{t:td.id,i:p}:{t:td.id});};
   ligarCartoes();
 }
@@ -308,6 +404,14 @@ function ligarCartoes(){
 }
 function vInfo(q){
   var h;
+  if(String(q).indexOf("fase:")===0){var f=FASES.find(function(x){return "fase:"+x.k===q;})||FASES[0],sem=semanaAtual(),pr=progFase(f,sem),ag=faseDe(sem)===f;
+    var ini=new Date(inicioTrilha()+"T12:00:00"),dDe=new Date(ini.getTime()+(f.de-1)*7*864e5).toISOString().slice(0,10),dAte=new Date(ini.getTime()+f.ate*7*864e5).toISOString().slice(0,10);
+    var n=M.feitos.filter(function(x){return x.data>=dDe&&(f.k==="autonomia"||x.data<dAte);}),dias={};n.forEach(function(x){dias[x.data]=1;});
+    h='<div class="q code" style="color:var(--g);letter-spacing:.12em">TUA TRILHA · '+esc(f.s.toUpperCase())+'</div><h1 style="margin:2px 0 8px">'+esc(f.n)+'</h1>'+
+      '<div class="barra"><i style="width:'+Math.round(pr*100)+'%"></i></div><div class="row sm mu" style="margin-bottom:14px"><span>'+(ag?"Tu está aqui: semana "+sem:sem<f.de?"Começa na semana "+f.de:"Fase feita")+'</span><span class="sp"></span><span>'+Object.keys(dias).length+' dia'+(Object.keys(dias).length===1?"":"s")+' de treino</span></div>'+
+      '<div class="chips"><div class="chip"><b>'+esc(f.sr)+'</b><span>em cada exercício</span></div></div>'+
+      '<div class="card"><p>'+esc(f.tx)+'</p><p class="mu sm" style="margin-top:8px">Quando a Sil muda o teu treino de fase, ele aparece atualizado nas fileiras do início.</p></div>';
+    $("#main").innerHTML=h;return;}
   if(q==="metodo")h='<h1>O Método <span class="k">SIL</span></h1><p class="mu" style="margin:6px 0 18px">Três partes em toda aula.</p>'+
     [["S","Sentir","Os primeiros minutos são para nivelar o estado: respiração, atenção no corpo, e a correria do dia fica do lado de fora."],
      ["I","Identidade","No fim da aula, uns minutos de conversa com a Sil: o espelho, o olhar dos outros, a fome, virar mulher que treina."],
@@ -317,7 +421,8 @@ function vInfo(q){
     [["1","Escolhe o treino","Na tela de início, o treino do dia já aparece em cima. Os outros ficam nas fileiras."],
      ["2","Assiste antes de fazer","Cada exercício tem o vídeo da Sil mostrando o movimento e a dica dela."],
      ["3","Marca e anota a carga","Toca em Feito e, se quiser, escreve a carga que tu usou. A Sil vê e ajusta contigo."],
-     ["4","Acompanha a jornada","Na aba Jornada ficam as tuas avaliações, as cargas subindo e os recados da Sil."]].map(function(x){return '<div class="lin"><div class="tick on">'+x[0]+'</div><div><b>'+x[1]+'</b><div class="mu sm">'+x[2]+'</div></div></div>';}).join("")+
+     ["4","Salva os favoritos","Toca em ♡ salvar num exercício e ele fica na fileira Teus favoritos, no início."],
+     ["5","Acompanha a jornada","Na aba Jornada ficam as tuas avaliações, as cargas subindo e os recados da Sil."]].map(function(x){return '<div class="lin"><div class="tick on">'+x[0]+'</div><div><b>'+x[1]+'</b><div class="mu sm">'+x[2]+'</div></div></div>';}).join("")+
     '<div class="card" style="margin-top:16px"><h3>Deixar na tela do celular</h3><p class="mu sm">No iPhone: botão de compartilhar e "Adicionar à Tela de Início". No Android: menu do navegador e "Adicionar à tela inicial".</p></div>';
   $("#main").innerHTML=h;
 }
@@ -341,7 +446,7 @@ function vExercicio(){
   var t=trDe(V.t),it=itens(t);if(!t||!it[V.i]){ir(t?{t:V.t}:{aba:"inicio"});return;}
   var i=it[V.i],e=exDe(i.exercicio_id),ok=feitoHoje(t,i.exercicio_id),ul=ultimaCarga(e.id),ult=V.i===it.length-1;
   var h='<div class="video">'+player(e.video_url)+'</div>'+
-    '<div class="code">'+esc(t.nome).toUpperCase()+' · EXERCÍCIO '+(V.i+1)+' DE '+it.length+'</div><h1 style="margin:4px 0 2px">'+esc(e.nome)+'</h1>'+
+    '<div class="code">'+esc(t.nome).toUpperCase()+' · EXERCÍCIO '+(V.i+1)+' DE '+it.length+'</div><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><h1 style="margin:4px 0 2px;flex:1">'+esc(e.nome)+'</h1><button class="fav'+(ehFav(e.id)?" on":"")+'" id="bfav" aria-label="Favoritar">'+(ehFav(e.id)?"♥ salvo":"♡ salvar")+'</button></div>'+
     '<div class="chips">'+(i.series?'<div class="chip"><b>'+esc(i.series)+'</b><span>séries</span></div>':"")+(i.reps?'<div class="chip"><b>'+esc(i.reps)+'</b><span>repetições</span></div>':"")+(ul?'<div class="chip"><b>'+fmt(ul.carga_kg)+' kg</b><span>da última vez</span></div>':"")+'</div>'+
     (i.obs?'<div class="card hero2" style="padding:12px 14px"><div class="pre">'+esc(i.obs)+'</div></div>':"")+
     (e.dica?'<div class="card"><div class="code" style="margin-bottom:4px">DICA DA SIL</div><div class="pre">'+esc(e.dica)+'</div></div>':"");
@@ -349,6 +454,7 @@ function vExercicio(){
   else h+='<form id="ff" class="card"><div class="duas"><label class="f"><span>Carga que usei (kg)</span><input type="text" inputmode="decimal" id="fk" placeholder="'+(ul?fmt(ul.carga_kg):"opcional")+'"></label><label class="f"><span>Repetições</span><input type="text" inputmode="numeric" id="fr" placeholder="opcional"></label></div><button class="btn full">Feito</button><div class="err" id="ferr" style="min-height:0"></div></form>';
   h+='<div class="passos"><button class="btn2" id="bant"'+(V.i?"":" disabled style=\"opacity:.35\"")+'>← Anterior</button><button class="btn2" id="bprx">'+(ult?"Ver o treino":"Próximo →")+'</button></div>';
   $("#main").innerHTML=h;
+  $("#bfav").onclick=function(){var on=trocaFav(e.id);this.classList.toggle("on",on);this.textContent=on?"♥ salvo":"♡ salvar";toast(on?"Salvo nos teus favoritos":"Tirado dos favoritos");};
   var vai=function(n){V={t:t.id,i:n};history.replaceState(V,"");render();scrollTo(0,0);};
   if(V.i)$("#bant").onclick=function(){vai(V.i-1);};
   $("#bprx").onclick=function(){if(ult)paraTreino();else vai(V.i+1);};
@@ -433,7 +539,7 @@ function exemplo(){
     avaliacoes:[["Entrada",70,"Força da mão",21,"kg",true],["Entrada",70,"Sentar e levantar (30 s)",11,"rep",true],["Entrada",70,"Cintura",96,"cm",false],["Semana 9",7,"Força da mão",24.5,"kg",true],["Semana 9",7,"Sentar e levantar (30 s)",15,"rep",true],["Semana 9",7,"Cintura",92,"cm",false]].map(function(a){return {momento:a[0],data:d(a[1]),teste:a[2],valor:a[3],unidade:a[4],subir_e_bom:a[5]};}),
     registros:[[40,63],[45,42],[50,21],[55,5]].map(function(x){return {tipo:"carga",exercicio:"Leg press",carga_kg:x[0],reps:10,data:d(x[1])};})
       .concat([{tipo:"nota",data:d(5),texto:"Hoje tu subiu 5 kg no leg press sem perder a postura. Semana que vem a gente testa a puxada."},{tipo:"nota",data:d(20),texto:"Tu chegou cansada e mesmo assim veio. Fez a versão leve e saiu melhor do que entrou. É isso."}]),
-    treinos:tr,exercicios:ex,feitos:fe};
+    treinos:tr,exercicios:ex,feitos:fe,anamneses:[]};
 }
 
 start();
