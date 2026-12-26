@@ -134,7 +134,7 @@ var MOMENTOS = ["Entrada","Semana 9","Fim do ciclo"];
 var TESTES = ["Força da mão","Sentar e levantar (30 s)","Massa muscular (bioimpedância)","Leg press (10 rep)","Puxada (10 rep)","Flexão","Prancha","Peso","Cintura"];
 var UNIDADES = ["rep","kg","s","cm","%"];
 
-var D = {turmas:[],alunas:[],avaliacoes:[],registros:[],exercicios:[],treinos:[],feitos:[],anamneses:[]};
+var D = {turmas:[],alunas:[],avaliacoes:[],registros:[],exercicios:[],treinos:[],feitos:[],anamneses:[],contratos:[]};
 var GRUPOS = ["Comece aqui","Academia","Em casa"];
 var tab = "inicio", filtro = "abertas", busca = "";
 
@@ -155,15 +155,15 @@ function ativas(){return D.alunas.filter(function(a){return a.status==="aluna";}
 function abertas(){return D.alunas.filter(function(a){return a.status==="nova"||a.status==="conversando";});}
 
 /* ---------- dados: Supabase ou modo demonstração ---------- */
-var LS = "silpainel_demo_v5";
-function demoLoad(){try{var x=JSON.parse(localStorage.getItem(LS));if(x&&x.alunas&&x.treinos&&x.anamneses)return x;}catch(e){}return seed();}
+var LS = "silpainel_demo_v6";
+function demoLoad(){try{var x=JSON.parse(localStorage.getItem(LS));if(x&&x.alunas&&x.treinos&&x.anamneses&&x.contratos)return x;}catch(e){}return seed();}
 function demoSave(){localStorage.setItem(LS,JSON.stringify(D));}
 function uid(){return (crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));}
 
 var DB = {
   load: async function(){
     if(!REAL){D=demoLoad();return;}
-    var ts=["turmas","alunas","avaliacoes","registros","exercicios","treinos","feitos","anamneses"];
+    var ts=["turmas","alunas","avaliacoes","registros","exercicios","treinos","feitos","anamneses","contratos"];
     var rs=await Promise.all(ts.map(function(t){return sb.from(t).select("*").order("criado_em",{ascending:false});}));
     rs.forEach(function(r,i){if(r.error)throw r.error;D[ts[i]]=r.data||[];});
   },
@@ -243,6 +243,10 @@ function vInicio(){
   var semPlacar=al.filter(function(a){return !D.avaliacoes.some(function(p){return p.aluna_id===a.id;});});
   var espera=al.concat(ab).filter(function(a){var an=anamneseDe(a.id);return an&&!pessoais(a.id).some(function(t){return t.publicado&&t.enviado_em>=an.criado_em;});});
   if(espera.length)avisos.push(espera.length+" anamnese"+(espera.length>1?"s esperando":" esperando")+" o teu treino: "+espera.map(function(a){return "<b>"+esc(nomeDe(a))+"</b>";}).join(", ")+".");
+  var semPg=D.contratos.filter(function(c){return !c.pago_em;});
+  if(semPg.length)avisos.push(semPg.length+" contrato"+(semPg.length>1?"s aceitos esperando":" aceito esperando")+" o pagamento: "+semPg.map(function(c){var a=alunaDoContrato(c);return "<b>"+esc(a?nomeDe(a):c.nome)+"</b>";}).join(", ")+". Quando o comprovante chegar, marca \"Pagamento recebido\" na ficha dela.");
+  var semConv=D.contratos.filter(function(c){var a=alunaDoContrato(c);return c.pago_em&&a&&!a.app_liberado;});
+  if(semConv.length)avisos.push(semConv.length+" aluna"+(semConv.length>1?"s pagaram e ainda não têm":" pagou e ainda não tem")+" o app: "+semConv.map(function(c){var a=alunaDoContrato(c);return "<b>"+esc(nomeDe(a))+"</b>";}).join(", ")+".");
   if(semPlacar.length)avisos.push(semPlacar.length+" aluna"+(semPlacar.length>1?"s":"")+" sem avaliação de entrada.");
 
   var h='<div class="row"><h1>Oi, <span class="k">Sil</span>.</h1></div><p class="mu" style="margin:4px 0 18px">Como estão as fichas, as alunas e as turmas hoje.</p>'+
@@ -601,6 +605,40 @@ function fechar(){aberta=null;tAberto=null;$("#ov").classList.remove("on");docum
 $("#ov").addEventListener("click",function(e){if(e.target.id==="ov")fechar();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&(aberta||tAberto))fechar();});
 
+/* ---------- contrato e pagamento ---------- */
+function dig(s){return String(s||"").replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");}
+function contratosDe(a){return D.contratos.filter(function(c){return (a.codigo&&c.codigo===a.codigo)||(dig(a.whatsapp)&&dig(c.whatsapp)===dig(a.whatsapp));}).sort(function(x,y){return x.criado_em<y.criado_em?1:-1;});}
+function alunaDoContrato(c){return D.alunas.find(function(a){return (a.codigo&&c.codigo===a.codigo)||(dig(a.whatsapp)&&dig(c.whatsapp)===dig(a.whatsapp));});}
+function brl(v){return v==null?"-":"R$ "+Number(v).toFixed(2).replace(".",",");}
+function planoK(s){var m=String(s||"").match(/^([123])x/);return m?m[1]+"x":"";}
+function turmaTxt(t){if(!t)return "";return t.nome+(arr(t.dias).length?" · "+arr(t.dias).join(" e "):"")+(t.horario?" · "+t.horario:"");}
+function linkContrato(a){var t=turma(a.turma_id),q=[];
+  if(a.codigo)q.push("c="+encodeURIComponent(a.codigo));if(planoK(a.plano))q.push("p="+planoK(a.plano));
+  if(t)q.push("t="+encodeURIComponent(turmaTxt(t)));if(a.inicio)q.push("i="+encodeURIComponent(a.inicio));
+  return new URL("../contrato/",location.href).href+(q.length?"?"+q.join("&"):"");}
+function msgContrato(a){var t=turma(a.turma_id),pn=String(a.nome||"").split(" ")[0];
+  return "Oi"+(pn?", "+pn:"")+"! Aqui é a Sil. Tua vaga no Método SIL ficou assim:\n"+(t?turmaTxt(t)+"\n":"")+(a.plano?"Plano: "+String(a.plano).replace(/\s*\(.*\)/,"")+"\n":"")+
+    "\nSe estiver bom pra ti, é só abrir o link, conferir o contrato e aceitar. Ali mesmo tu vê o Pix. Se o horário não fechar, me responde aqui que a gente ajusta.\n\n"+linkContrato(a);}
+function cartaoContrato(a){
+  var cs=contratosDe(a),c=cs[0],t=turma(a.turma_id),h='<div class="card sec"><h3>Contrato e pagamento</h3>';
+  if(!c){
+    h+='<p class="mu sm" style="margin-bottom:12px">'+(t?'Turma escolhida: <b>'+esc(turmaTxt(t))+'</b>. ':'Escolhe a turma dela em Dados antes de enviar. ')+'O botão abre o WhatsApp com o horário e o link do contrato prontos. Ao aceitar o contrato, ela aprova o horário e já vê o Pix.</p>';
+    h+=(a.whatsapp&&t?'<a class="btn" id="ctenv" href="'+wa(a.whatsapp)+'?text='+encodeURIComponent(msgContrato(a))+'" target="_blank" rel="noopener">Enviar horário e contrato</a>':'<button class="btn" disabled>Enviar horário e contrato</button>');
+    h+='<p class="mu sm" style="margin-top:8px">'+(a.whatsapp?'':'Falta o WhatsApp dela. ')+(t?'':'Falta a turma. ')+'</p>';
+  } else {
+    var cpf=String(c.cpf||"");
+    h+='<dl class="dl">'+[["Aceito em",new Date(c.criado_em).toLocaleString("pt-BR")],["Assinatura",c.assinatura],["CPF","***."+cpf.slice(3,6)+"."+cpf.slice(6,9)+"-**"],["Endereço",c.endereco],["Plano",c.plano+" · "+brl(c.valor_mensal)+" por mês"],["Começa",c.inicio],["Pagamento",c.forma==="pix"?"Pix":"Dinheiro"],["Imagem",c.imagem?"Autorizou fotos e vídeos":"Não autorizou"],["Versão",c.versao]].map(function(r){return "<dt>"+r[0]+"</dt><dd>"+esc(r[1]||"-")+"</dd>";}).join("")+'</dl>';
+    if(c.pago_em)h+='<div class="okbox" style="margin-top:12px">Pagamento recebido em '+dt(c.pago_em)+(c.pago_obs?' · '+esc(c.pago_obs):'')+'.'+(a.app_liberado?'':' Próximo passo: põe o e-mail dela em "App da aluna", marca "App liberado" e convida em Supabase, Authentication, Users, Invite user.')+'</div>';
+    else h+='<p class="mu sm" style="margin:12px 0 8px">Quando o comprovante chegar no WhatsApp, confere no banco e marca aqui.</p><form id="pgf"><div class="fr"><label class="f"><span>Data do pagamento</span><input type="date" id="pgd" value="'+hoje()+'"></label><label class="f"><span>Observação (opcional)</span><input type="text" id="pgo" maxlength="200" placeholder="Ex.: Pix de janeiro"></label></div><button class="btn">Pagamento recebido</button></form>';
+    if(cs.length>1)h+='<p class="mu sm" style="margin-top:8px">Ela aceitou '+cs.length+' vezes. Aqui aparece o último aceite.</p>';
+  }
+  return h+'</div>';
+}
+function ligarContrato(a){
+  var f=$("#pgf");if(!f)return;var c=contratosDe(a)[0];
+  f.onsubmit=function(e){e.preventDefault();var d=$("#pgd").value||hoje(),o=$("#pgo").value.trim()||null;
+    salvar(async function(){await DB.update("contratos",c.id,{pago_em:d,pago_obs:o});if(a.status!=="aluna")await DB.update("alunas",a.id,{status:"aluna"});},"Pagamento anotado. Ela virou aluna.");};
+}
 function vPessoa(){
   var a=D.alunas.find(function(x){return x.id===aberta;});if(!a){fechar();return;}
   var link=wa(a.whatsapp);
@@ -628,6 +666,7 @@ function vPessoa(){
   '<label class="f"><span>Ajuste só dela (aparece no topo dos treinos no app)</span><textarea id="apt" placeholder="Ex.: na passada, usa o banco até a semana 4">'+esc(a.treino_atual)+'</textarea></label>'+
   '<div class="err" id="aperr"></div><button class="btn">Salvar app</button></form></div>';
 
+  h+=cartaoContrato(a);
   h+=cartaoAnamnese(a);
 
   h+='<div class="card sec"><h3>Respostas da ficha</h3><dl class="dl">'+[["Foco",a.foco],["Parte do corpo",a.regiao],["Caneta",a.caneta],["Hoje",a.nivel],["Plano",a.plano],["Começar",a.inicio],["Dias",arr(a.dias).join(", ")],["Horário",arr(a.horarios).join(", ")]].map(function(r){return "<dt>"+r[0]+"</dt><dd>"+esc(r[1]||"-")+"</dd>";}).join("")+'</dl></div>';
@@ -681,6 +720,7 @@ function vPessoa(){
   $("#pane").innerHTML=h;
   $("#px").onclick=fechar;
   ligarAnamnese(a);
+  ligarContrato(a);
   document.querySelectorAll("input[name=pst]").forEach(function(r){r.onchange=function(){salvar(function(){return DB.update("alunas",a.id,{status:r.value});},"Agora: "+ST[r.value]).then(vPessoa);};});
   $("#pf").onsubmit=function(e){e.preventDefault();salvar(function(){return DB.update("alunas",a.id,{nome:$("#pn").value.trim()||null,whatsapp:$("#pw").value.trim()||null,idade:num($("#pa").value),turma_id:$("#pt").value||null,inicio_em:$("#pi").value||null,objetivo:$("#po").value.trim()||null,liberacao_medica:$("#pl").checked,observacoes:$("#pob").value.trim()||null});},"Dados salvos").then(vPessoa);};
   $("#plmais").onclick=function(){$("#plrows").insertAdjacentHTML("beforeend",linhaTeste(null));var ns=document.querySelectorAll("#plrows .avn");ns[ns.length-1].focus();};
@@ -743,7 +783,10 @@ function seed(){
   al[1].email="bruna.exemplo@email.com";al[1].app_liberado=true;
   var an=[{id:uid(),criado_em:dAgo(1),aluna_id:al[0].id,respostas:{modo:"Presencial, na turma",local:"Academia",idade:"40 a 49",musculacao:"Nunca fiz",atividades:["Caminhada"],freq:"3 ou 4 vezes",dias:"2 dias",enfase:["Glúteos e pernas"],dor:["Não tenho"],saude:["Nenhuma destas"],caneta:"Uso agora",objetivo:["Emagrecer sem perder músculo","Ter mais disposição"],_versao:1}},
     {id:uid(),criado_em:dAgo(0),aluna_id:al[1].id,respostas:{modo:"Online",local:"Em casa, com halteres",idade:"30 a 39",musculacao:"Parei há menos de um ano",atividades:["Corrida","Outra: remo"],freq:"3 ou 4 vezes",dias:"3 dias",enfase:["Costas e braços","Abdômen e core"],dor:["Joelho"],saude:["Tenho pressão alta ou tomo remédio para pressão"],caneta:"Não uso",objetivo:["Ganhar força"],_versao:1}}];
-  return {turmas:[t1],alunas:al,avaliacoes:pl,registros:rg,exercicios:ex,treinos:tr,feitos:fe,anamneses:an};
+  al[5].turma_id=t1.id;
+  var ct=[{id:uid(),criado_em:dAgo(0),codigo:al[5].codigo,nome:"Daniela Exemplo Souza",cpf:"52998224725",whatsapp:al[5].whatsapp,endereco:"Rua Exemplo, 100, Centro, Florianópolis",plano:"2x por semana",valor_mensal:560,inicio:"Em janeiro",forma:"pix",imagem:true,assinatura:"Daniela Exemplo Souza",versao:"v1-2026-12-25"},
+    {id:uid(),criado_em:dAgo(15),codigo:al[0].codigo,nome:"Ana Exemplo Lima",cpf:"11144477735",whatsapp:al[0].whatsapp,endereco:"Rua Exemplo, 200, Trindade, Florianópolis",plano:"2x por semana",valor_mensal:560,inicio:"Em janeiro",forma:"dinheiro",imagem:false,assinatura:"Ana Exemplo Lima",versao:"v1-2026-12-25",pago_em:dia(14)}];
+  return {turmas:[t1],alunas:al,avaliacoes:pl,registros:rg,exercicios:ex,treinos:tr,feitos:fe,anamneses:an,contratos:ct};
 }
 
 start();

@@ -161,6 +161,31 @@ alter table public.treinos add column if not exists aluna_id   uuid references p
 alter table public.treinos add column if not exists motivo     text check (char_length(coalesce(motivo,'')) <= 4000);
 alter table public.treinos add column if not exists enviado_em timestamptz;
 
+-- Contrato aceito pelo site (desde 2026-12-25) ------------------------------
+-- A aluna lê o contrato em silpersonal.com/contrato, preenche os dados e aceita
+-- digitando o nome. O site só grava (não lê nada). A Sil vê no painel e marca
+-- quando o pagamento caiu. Data do aceite e pagamento: só o banco e a Sil.
+create table if not exists public.contratos (
+  id            uuid primary key default gen_random_uuid(),
+  criado_em     timestamptz not null default now(),
+  codigo        text check (char_length(codigo) <= 12),
+  nome          text not null check (char_length(nome) between 3 and 80),
+  cpf           text not null check (cpf ~ '^[0-9]{11}$'),
+  whatsapp      text check (char_length(whatsapp) <= 20),
+  endereco      text check (char_length(endereco) <= 200),
+  plano         text not null check (char_length(plano) <= 60),
+  valor_mensal  numeric check (valor_mensal between 0 and 5000),
+  inicio        text check (char_length(inicio) <= 60),
+  forma         text not null check (forma in ('pix','dinheiro')),
+  imagem        boolean not null default false,
+  assinatura    text not null check (char_length(assinatura) between 3 and 80),
+  versao        text not null check (char_length(versao) <= 20),
+  navegador     text check (char_length(navegador) <= 300),
+  pago_em       date,
+  pago_obs      text check (char_length(pago_obs) <= 200)
+);
+alter table public.contratos add column if not exists turma text check (char_length(turma) <= 120);
+
 -- Os treinos A, B e C aprovados pela Sil em 2026-12-23 (fase Base), como rascunho.
 -- Só entra se ainda não existe nenhum treino. Ela publica pelo painel.
 do $$ begin
@@ -216,6 +241,7 @@ alter table public.exercicios enable row level security;
 alter table public.treinos    enable row level security;
 alter table public.feitos     enable row level security;
 alter table public.anamneses  enable row level security;
+alter table public.contratos  enable row level security;
 alter table public.equipe     enable row level security;   -- sem regra: ninguém lê pelo site
 
 -- Quem está logado é da equipe?
@@ -271,7 +297,7 @@ create policy ficha_publica on public.alunas for insert to anon
 -- A equipe (Sil e Thiago, logados): lê e edita tudo. Sem apagar.
 -- Antes de 2026-12-25 bastava estar logado; agora é preciso estar na lista "equipe".
 do $$ declare t text; begin
-  foreach t in array array['turmas','alunas','placares','registros','avaliacoes','exercicios','treinos','feitos','anamneses'] loop
+  foreach t in array array['turmas','alunas','placares','registros','avaliacoes','exercicios','treinos','feitos','anamneses','contratos'] loop
     execute format('drop policy if exists sil_le on public.%I', t);
     execute format('drop policy if exists sil_grava on public.%I', t);
     execute format('drop policy if exists sil_edita on public.%I', t);
@@ -317,6 +343,13 @@ create policy aluna_desmarca on public.feitos for delete to authenticated
   using (aluna_id in (select public.minhas_alunas()) and data >= current_date - 1);
 
 grant insert on public.alunas to anon;
+-- Contrato: o site grava só os campos da aluna; data do aceite e pagamento ficam com o banco e a Sil.
+drop policy if exists contrato_publico on public.contratos;
+create policy contrato_publico on public.contratos for insert to anon
+  with check (pago_em is null and pago_obs is null);
+revoke all on public.contratos from anon;
+grant insert (codigo, nome, cpf, whatsapp, endereco, plano, valor_mensal, inicio, turma, forma, imagem, assinatura, versao, navegador)
+  on public.contratos to anon;
 grant select, insert, update on public.turmas, public.alunas, public.placares, public.registros, public.avaliacoes,
-  public.exercicios, public.treinos, public.feitos, public.anamneses to authenticated;
+  public.exercicios, public.treinos, public.feitos, public.anamneses, public.contratos to authenticated;
 grant delete on public.feitos to authenticated;   -- só a regra aluna_desmarca deixa apagar

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contrato · Método SIL</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0d0d">
+<style>
+:root{--bg:#0d0d0d;--bg2:#141312;--bg3:#1b1a18;--tx:#f4f1ec;--mu:#a9a39a;--g:#c9a86a;--g2:#e3c891;--ln:rgba(201,168,106,.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font:16.5px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100svh;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.2}
+.top{position:sticky;top:0;z-index:5;background:rgba(13,13,13,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,168,106,.12)}
+.top .in{max-width:680px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:14px 20px}
+.logo{font-family:Georgia,serif;font-size:20px;color:inherit;text-decoration:none}.logo b{color:var(--g);font-weight:400}
+.cnt{font-size:13px;letter-spacing:.12em;color:var(--mu)}
+main{max-width:680px;margin:auto;padding:26px 20px 90px}
+.eyebrow{display:block;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--g);margin-bottom:12px}
+h1{font-size:clamp(30px,8vw,40px);margin-bottom:10px}
+.lead{color:var(--mu);margin-bottom:22px}
+.k{color:var(--g2)}
+.card{border:1px solid var(--ln);border-radius:16px;background:var(--bg2);padding:18px;margin-bottom:16px}
+.card h2{font-size:22px;margin-bottom:12px}
+.rasc{border:1px solid rgba(240,150,110,.5);background:rgba(240,150,110,.1);color:#f3c3a8;border-radius:12px;padding:12px 14px;font-size:14.5px;margin-bottom:16px}
+label.f{display:block;margin-bottom:14px}label.f>span{display:block;font-size:14px;color:var(--mu);margin-bottom:6px}
+input,select{width:100%;padding:14px 16px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:var(--bg3);color:var(--tx);font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--g)}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.duas{grid-template-columns:1fr}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.opt{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:var(--bg3);color:var(--tx);font:inherit;cursor:pointer;text-align:left}
+.opt.on{border-color:var(--g);background:rgba(201,168,106,.1)}
+.opt .d{width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);flex:0 0 20px}.opt.on .d{background:var(--g2);border-color:var(--g2)}
+.ct{font-size:15px;color:#ddd6cb;max-height:420px;overflow:auto;padding-right:6px}
+.ct h3{font-size:17px;color:var(--tx);margin:16px 0 4px}.ct h3:first-child{margin-top:0}
+.ct p{margin-bottom:6px}
+.ct .pend{background:rgba(240,150,110,.18);color:#f3c3a8;border-radius:4px;padding:0 3px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;cursor:pointer;font-size:15.5px}
+.chk input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:var(--g)}
+.btn{display:flex;width:100%;justify-content:center;align-items:center;gap:10px;border:0;border-radius:999px;padding:17px 22px;font:600 16px/1 inherit;font-family:inherit;cursor:pointer;background:linear-gradient(180deg,var(--g2),var(--g));color:#16130d;text-decoration:none}
+.btn[disabled]{filter:grayscale(1) brightness(.6);cursor:not-allowed}
+.btn2{display:flex;width:100%;justify-content:center;border:1px solid var(--ln);background:none;border-radius:999px;padding:14px 18px;color:var(--g2);font:inherit;cursor:pointer;margin-top:10px}
+.err{color:#f0a3a3;font-size:14.5px;margin-top:10px;min-height:20px}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:15px}.sum dt{color:var(--mu)}.sum dd{text-align:right;font-weight:600}
+.pix{font-family:Consolas,monospace;font-size:12.5px;word-break:break-all;background:var(--bg3);border:1px dashed var(--ln);border-radius:10px;padding:10px;margin:8px 0}
+.mu{color:var(--mu)}.sm{font-size:14px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="logo" href="../index.html">Sil<b>.</b></a><div class="cnt">CONTRATO</div></div></header>
+<main>
+<section id="s1">
+  <span class="eyebrow">Método SIL · Garantir a tua vaga</span>
+  <h1>Teu <span class="k">contrato</span>.</h1>
+  <p class="lead">Confere os teus dados, lê com calma e aceita aqui mesmo. A data e a hora do aceite ficam guardadas com a Sil.</p>
+  <div class="card hide" id="tlinha" style="padding:14px 18px"><span class="mu sm">Tua turma</span><div style="font-size:19px;font-family:Georgia,serif;color:var(--g2)" id="tturma"></div></div>
+  <div class="rasc hide" id="rasc">Rascunho em revisão pela Sil. Os trechos marcados ainda vão ser confirmados.</div>
+
+  <div class="card">
+    <h2>Teus dados</h2>
+    <label class="f"><span>Nome completo</span><input id="nome" autocomplete="name" maxlength="80" autocapitalize="words"></label>
+    <div class="duas">
+      <label class="f"><span>CPF</span><input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"></label>
+      <label class="f"><span>WhatsApp, com DDD</span><input id="wa" type="tel" inputmode="tel" maxlength="20" placeholder="48 99999-9999"></label>
+    </div>
+    <label class="f"><span>Endereço (rua, número, bairro e cidade)</span><input id="end" autocomplete="street-address" maxlength="200"></label>
+    <div class="duas">
+      <label class="f"><span>Plano</span><select id="plano"></select></label>
+      <label class="f"><span>Quando começa</span><select id="inicio"><option>Em janeiro</option><option>Em fevereiro</option><option>Em março</option><option>Mais pra frente</option></select></label>
+    </div>
+    <span class="mu sm" style="display:block;margin-bottom:8px">Como tu vai pagar</span>
+    <div class="opts"><button type="button" class="opt on" data-f="pix"><span class="d"></span>Pix</button><button type="button" class="opt" data-f="dinheiro"><span class="d"></span>Dinheiro</button></div>
+  </div>
+
+  <div class="card">
+    <h2>O contrato</h2>
+    <div class="ct" id="ct"></div>
+  </div>
+
+  <div class="card">
+    <label class="chk"><input type="checkbox" id="img"><span>Autorizo a Sil a usar fotos e vídeos meus dos treinos nas redes dela. <span class="mu">(Opcional. Sem marcar, ela não usa.)</span></span></label>
+    <label class="chk"><input type="checkbox" id="li"><span>Li o contrato e aceito.</span></label>
+    <label class="f" style="margin-top:6px"><span>Para assinar, digita o teu nome completo</span><input id="ass" maxlength="80" autocapitalize="words"></label>
+    <button class="btn" id="ok" style="opacity:.55">Aceitar e garantir minha vaga</button>
+    <div class="err" id="err"></div>
+  </div>
+</section>
+
+<section id="s2" class="hide">
+  <span class="eyebrow">Contrato aceito</span>
+  <h1>Pronto, <span class="k" id="pnome"></span>.</h1>
+  <p class="lead" id="plead"></p>
+  <div class="card"><dl class="sum" id="psum"></dl></div>
+  <div class="card" id="ppix"></div>
+  <a class="btn" id="pwa" target="_blank" rel="noopener">Mandar o comprovante para a Sil</a>
+  <p class="mu sm" style="margin-top:12px;text-align:center">A vaga fica garantida quando a Sil confirma o pagamento.</p>
+</section>
+</main>
+
+<script src="../config.js"></script>
+<script>
+/* ===== O que a Sil preenche ou confirma ===== */
+var WHATS = "5548999334394";                  /* WhatsApp da Sil */
+var VERSAO = "v1-2026-12-25";
+/* Valor por mês de cada plano. [A CONFIRMAR] com a Sil: aqui está o preço por aula vezes 4 semanas. */
+var PLANOS = [
+  {k:"1x", nome:"1x por semana", aula:80, mes:320},
+  {k:"2x", nome:"2x por semana", aula:70, mes:560},
+  {k:"3x", nome:"3x por semana", aula:60, mes:720}
+];
+/* Pix da Sil. Enquanto a chave estiver vazia, a tela diz que a Sil manda a chave pelo WhatsApp. */
+var PIX = {chave:"", nome:"SILUANE ANTUNES", cidade:""};
+/* Dados da Sil e trechos ainda em aberto. Tudo entre [[ ]] aparece destacado como pendente. */
+var C = {
+  contratada: "Siluane Antunes, profissional de Educação Física, [[CPF ou CNPJ]], [[CREF]]",
+  local: "[[nome e endereço da academia]]",
+  vencimento: "[[dia 5]]",
+  faltas: "[[Aula perdida pela aluna não é reposta, mas pode ser feita em outra turma do mesmo mês, se houver vaga.]]",
+  aviso: "[[30 dias]]",
+  devolucao: "[[Mensalidade já paga não é devolvida.]]",
+  foro: "[[cidade]]"
+};
+/* ============================================ */
+
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function brl(v){return "R$ "+Number(v).toFixed(2).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,".");}
+function pend(s){return esc(s).replace(/\[\[(.*?)\]\]/g,'<span class="pend">$1</span>');}
+var temPend=JSON.stringify(C).indexOf("[[")>-1;
+if(temPend)$("#rasc").classList.remove("hide");
+
+/* o link que a Sil manda pelo painel: código da ficha, plano, turma e início (nada pessoal) */
+var F={};try{var Q=new URLSearchParams(location.search);F={codigo:(Q.get("c")||"").slice(0,12),plano:Q.get("p")||"",turma:(Q.get("t")||"").slice(0,120),inicio:Q.get("i")||""};}catch(e){}
+if(F.turma){$("#tlinha").classList.remove("hide");$("#tturma").textContent=F.turma;}
+$("#plano").innerHTML=PLANOS.map(function(p){return '<option value="'+p.k+'">'+p.nome+' · '+brl(p.mes)+' por mês</option>';}).join("");
+if(F.plano){var m=String(F.plano).match(/^([123])x/);if(m)$("#plano").value=m[1]+"x";}
+if(F.inicio)$("#inicio").value=F.inicio;
+var forma="pix";
+document.querySelectorAll("[data-f]").forEach(function(b){b.onclick=function(){forma=b.dataset.f;document.querySelectorAll("[data-f]").forEach(function(x){x.classList.toggle("on",x===b);});texto();};});
+
+function plano(){var k=$("#plano").value;return PLANOS.find(function(p){return p.k===k;});}
+function texto(){
+  var p=plano(),n=$("#nome").value.trim()||"[nome da aluna]";
+  var h=[
+   ["1. Quem combina","De um lado, <b>"+pend(C.contratada)+"</b>, a Sil. Do outro, <b>"+esc(n)+"</b>, a aluna, com os dados preenchidos acima."],
+   ["2. O que a Sil oferece","Aulas presenciais de treino de força em grupo, pelo Método SIL, de 60 minutos cada, no plano <b>"+esc(p.nome)+"</b>, em "+pend(C.local)+", "+(F.turma?"na turma <b>"+esc(F.turma)+"</b>":"nos dias e horários da turma combinada com a Sil")+". Ao aceitar, a aluna confirma também esse horário."],
+   ["3. Valor e pagamento","<b>"+brl(p.mes)+" por mês</b> ("+brl(p.aula)+" por aula), pago adiantado, por Pix ou em dinheiro. A primeira mensalidade é paga agora, no aceite deste contrato. As seguintes, até o "+pend(C.vencimento)+" de cada mês. A vaga fica garantida quando o pagamento é confirmado."],
+   ["4. Faltas","Aula cancelada pela Sil é reposta. "+pend(C.faltas)],
+   ["5. Saúde","A aluna declara que as informações que deu na ficha e na anamnese são verdadeiras e avisa a Sil se alguma coisa mudar. Quando a Sil pedir, ela apresenta a liberação médica antes de começar. Remédio, dose e dieta ficam com o médico e a nutricionista dela."],
+   ["6. Duração e cancelamento","O contrato vale mês a mês e se renova sozinho. Para parar, a aluna avisa a Sil pelo WhatsApp com "+pend(C.aviso)+" de antecedência. "+pend(C.devolucao)],
+   ["7. Imagem","A Sil só usa fotos e vídeos da aluna nas redes dela se a aluna marcar a autorização abaixo. A aluna pode tirar a autorização quando quiser, pelo WhatsApp."],
+   ["8. Teus dados","Os dados deste contrato ficam só com a Sil, para o atendimento e para o contrato. Não são passados para ninguém. Quando o contrato acabar, a aluna pode pedir para apagar."],
+   ["9. Aceite","Ao marcar \"Li o contrato e aceito\" e digitar o nome completo, a aluna aceita este contrato. A data e a hora do aceite ficam registradas. Fica eleito o foro de "+pend(C.foro)+"."]
+  ];
+  $("#ct").innerHTML=h.map(function(x){return "<h3>"+x[0]+"</h3><p>"+x[1]+"</p>";}).join("");
+}
+texto();
+["#nome","#plano"].forEach(function(s){$(s).addEventListener("input",texto);$(s).addEventListener("change",texto);});
+
+function cpfOk(c){c=c.replace(/\D/g,"");if(c.length!==11||/^(\d)\1+$/.test(c))return false;
+  for(var t=9;t<11;t++){var s=0;for(var i=0;i<t;i++)s+=Number(c[i])*(t+1-i);var d=(s*10)%11%10;if(d!==Number(c[t]))return false;}return true;}
+$("#cpf").addEventListener("input",function(){var d=this.value.replace(/\D/g,"").slice(0,11);this.value=d.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2");});
+function norm(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toLowerCase();}
+function checa(){
+  var n=$("#nome").value.trim(),ok=n.split(" ").length>=2&&cpfOk($("#cpf").value)&&$("#wa").value.replace(/\D/g,"").length>=10&&$("#end").value.trim().length>=8&&$("#li").checked&&norm($("#ass").value)===norm(n);
+  $("#ok").style.opacity=ok?1:.55;if(ok)$("#err").textContent="";return ok;}
+["#nome","#cpf","#wa","#end","#ass"].forEach(function(s){$(s).addEventListener("input",checa);});
+$("#li").addEventListener("change",checa);
+function porque(){var n=$("#nome").value.trim();
+  if(n.split(" ").length<2)return "Põe o nome completo.";if(!cpfOk($("#cpf").value))return "Confere o CPF.";
+  if($("#wa").value.replace(/\D/g,"").length<10)return "Confere o WhatsApp, com DDD.";if($("#end").value.trim().length<8)return "Põe o endereço.";
+  if(!$("#li").checked)return "Marca \"Li o contrato e aceito\".";if(norm($("#ass").value)!==norm(n))return "Para assinar, digita o nome completo igual ao de cima.";return "";}
+
+
+/* Pix copia e cola (padrão do Banco Central) */
+function tlv(id,v){v=String(v);return id+String(v.length).padStart(2,"0")+v;}
+function crc16(s){var c=0xFFFF;for(var i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(var j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF;}return c.toString(16).toUpperCase().padStart(4,"0");}
+function semAcento(s,n){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9 ]/g,"").toUpperCase().slice(0,n);}
+function pixCopia(valor,txid){
+  var p=tlv("00","01")+tlv("26",tlv("00","br.gov.bcb.pix")+tlv("01",PIX.chave))+tlv("52","0000")+tlv("53","986")+tlv("54",Number(valor).toFixed(2))+tlv("58","BR")+tlv("59",semAcento(PIX.nome,25))+tlv("60",semAcento(PIX.cidade||"BRASIL",15))+tlv("62",tlv("05",(txid||"***").replace(/[^A-Za-z0-9]/g,"").slice(0,25)||"***"))+"6304";
+  return p+crc16(p);}
+
+$("#ok").onclick=async function(){
+  if(!checa()){$("#err").textContent=porque();return;}
+  var b=this,p=plano();if(b.disabled)return;b.disabled=true;$("#err").textContent="";
+  var row={codigo:(F.codigo||"").slice(0,12)||null,nome:$("#nome").value.replace(/\s+/g," ").trim().slice(0,80),cpf:$("#cpf").value.replace(/\D/g,""),
+    whatsapp:$("#wa").value.trim().slice(0,20),endereco:$("#end").value.trim().slice(0,200),plano:p.nome,valor_mensal:p.mes,inicio:$("#inicio").value,turma:F.turma||null,
+    forma:forma,imagem:$("#img").checked,assinatura:$("#ass").value.trim().slice(0,80),versao:VERSAO,navegador:navigator.userAgent.slice(0,300)};
+  var db=window.SIL_DB||{};
+  if(db.url&&db.key){
+    try{var r=await fetch(db.url.replace(/\/$/,"")+"/rest/v1/contratos",{method:"POST",headers:{"apikey":db.key,"Authorization":"Bearer "+db.key,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(row)});
+      if(!r.ok)throw new Error("o servidor respondeu "+r.status);}
+    catch(e){b.disabled=false;$("#err").textContent="Não consegui guardar o aceite ("+(e.message||e)+"). Tenta de novo em instantes.";return;}
+  }
+  fim(row,p);
+};
+function fim(row,p){
+  var pn=row.nome.split(" ")[0];
+  $("#pnome").textContent=pn;
+  $("#plead").textContent=row.forma==="pix"?"Falta só o Pix da primeira mensalidade. Depois, manda o comprovante para a Sil.":"Combina com a Sil a entrega do valor em dinheiro, antes da primeira aula.";
+  $("#psum").innerHTML=[["Turma",row.turma||"A combinar"],["Plano",p.nome],["Por mês",brl(p.mes)],["Começa",row.inicio],["Pagamento",row.forma==="pix"?"Pix":"Dinheiro"],["Aceite",new Date().toLocaleString("pt-BR")]].map(function(x){return "<dt>"+x[0]+"</dt><dd>"+esc(x[1])+"</dd>";}).join("");
+  if(row.forma==="pix"&&PIX.chave){var cc=pixCopia(p.mes,row.codigo||"SIL");
+    $("#ppix").innerHTML='<h2>Pix de '+brl(p.mes)+'</h2><p class="mu sm">No app do banco, escolhe Pix copia e cola e cola este código. O valor já vem certo.</p><div class="pix" id="cc">'+esc(cc)+'</div><button class="btn2" id="bcc">Copiar o código Pix</button><p class="mu sm" style="margin-top:10px">Ou usa a chave: <b>'+esc(PIX.chave)+'</b></p>';
+    $("#bcc").onclick=function(){var t=this;navigator.clipboard.writeText(cc).then(function(){t.textContent="Código copiado";});};}
+  else if(row.forma==="pix")$("#ppix").innerHTML='<h2>Pix de '+brl(p.mes)+'</h2><p class="mu">A Sil te manda a chave Pix pelo WhatsApp. Toca no botão abaixo para avisar que tu aceitou.</p>';
+  else $("#ppix").innerHTML='<h2>Dinheiro</h2><p class="mu">'+brl(p.mes)+' entregues para a Sil antes da primeira aula. Toca no botão abaixo para combinar com ela.</p>';
+  var msg=row.forma==="pix"?(PIX.chave?"Oi, Sil! Aceitei o contrato do Método SIL ("+p.nome+", "+brl(p.mes)+" por mês). Segue o comprovante do Pix.":"Oi, Sil! Aceitei o contrato do Método SIL ("+p.nome+", "+brl(p.mes)+" por mês). Me passa a chave Pix?"):"Oi, Sil! Aceitei o contrato do Método SIL ("+p.nome+", "+brl(p.mes)+" por mês). Vou pagar em dinheiro, quando eu te entrego?";
+  if(row.codigo)msg+="\nFicha "+row.codigo;
+  $("#pwa").href="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
+  $("#pwa").textContent=row.forma==="pix"&&PIX.chave?"Mandar o comprovante para a Sil":"Avisar a Sil no WhatsApp";
+  $("#s1").classList.add("hide");$("#s2").classList.remove("hide");scrollTo(0,0);
+}
+</script>
+</body>
+</html>
